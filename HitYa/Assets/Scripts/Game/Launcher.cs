@@ -10,6 +10,7 @@ public class Launcher : MonoBehaviour
     [SerializeField] private float stopConfirmTime = 0.5f;
 
     public int CurrentDistance { get; private set; }
+    public GameObject AfraidVisual => afraidVisual;
     public event Action<int> OnLanded;
 
     private Rigidbody2D rb;

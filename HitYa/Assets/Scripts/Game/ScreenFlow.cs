@@ -4,9 +4,13 @@ using UnityEngine.SceneManagement;
 // Put it on an empty GameObject in each scene, e.g. one called "ScreenFlow".
 public class ScreenFlow : MonoBehaviour
 {
+    private bool loadingLevel;
+
     public void Play()                     // Play button → On Click () → ScreenFlow.Play
     {
-        SceneManager.LoadScene("Level");   // the exact scene name
+        if (loadingLevel) return;
+        loadingLevel = true;
+        SceneManager.LoadScene("Loading");
     }
 
     public void Back()                     // Back button → On Click () → ScreenFlow.Back

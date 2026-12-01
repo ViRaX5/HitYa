@@ -278,6 +278,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 92008170eacfd954dbbe449d0d85fd67, type: 3}
+--- !u!212 &509207294 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 7321493992960905792, guid: 92008170eacfd954dbbe449d0d85fd67, type: 3}
+  m_PrefabInstance: {fileID: 509207293}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &864006355
 GameObject:
   m_ObjectHideFlags: 0
@@ -289,6 +294,7 @@ GameObject:
   - component: {fileID: 864006358}
   - component: {fileID: 864006357}
   - component: {fileID: 864006356}
+  - component: {fileID: 864006359}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -370,6 +376,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &864006359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 864006355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8f795613e42c2e4fb94b2e7289262e0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Game::LoadingTransition
+  loadingCanvas: {fileID: 1937793219}
+  loadingBackground: {fileID: 234664007}
+  loadingBar: {fileID: 509207294}
+  stickman: {fileID: 1680013469}
+  walkingController: {fileID: 9100000, guid: 5bb4e503ae761e24cb38258916e835ed, type: 2}
+  minimumLoadingTime: 0.65
+  slideDuration: 0.8
+  walkingSpeed: 0.85
 --- !u!1001 &1680013468
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -380,19 +406,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 140945253124025406, guid: cd0f0c70ad02b4c4d82cba4b1166c5fc, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.8007
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 140945253124025406, guid: cd0f0c70ad02b4c4d82cba4b1166c5fc, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.8293
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 140945253124025406, guid: cd0f0c70ad02b4c4d82cba4b1166c5fc, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.03
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 140945253124025406, guid: cd0f0c70ad02b4c4d82cba4b1166c5fc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.68
+      value: 0.79
       objectReference: {fileID: 0}
     - target: {fileID: 140945253124025406, guid: cd0f0c70ad02b4c4d82cba4b1166c5fc, type: 3}
       propertyPath: m_LocalPosition.z
@@ -439,6 +465,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cd0f0c70ad02b4c4d82cba4b1166c5fc, type: 3}
+--- !u!212 &1680013469 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 5486090872619063941, guid: cd0f0c70ad02b4c4d82cba4b1166c5fc, type: 3}
+  m_PrefabInstance: {fileID: 1680013468}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1937793218
 GameObject:
   m_ObjectHideFlags: 0
