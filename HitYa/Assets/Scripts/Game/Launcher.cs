@@ -20,6 +20,7 @@ public class Launcher : MonoBehaviour
     private Animator flyingAnimator;
 
     public int CurrentDistance { get; private set; }
+    public GameObject AfraidVisual => afraidVisual;
     public event Action<int> OnLanded;
 
     private Rigidbody2D rb;
