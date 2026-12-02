@@ -1,8 +1,50 @@
+## 03-12-2026 - Android overrides after the texture cleanup
+Options: Keep the earlier selection / reset the prior overrides and rank the remaining imported textures
+Chose: Rank the 55 remaining textures by Unity Editor memory with Android selected. Override the Round Over banner at Max Size 1024 with ASTC 6x6, the Level start background at 2048 with ASTC 4x4 for its line art, and the Loading background at 2048 with ASTC 6x6. Disable mipmaps for all three.\
+AI: Reset the prior overrides, rescanned the project, and verified the three replacement imports in Unity.\
+Who: Valeri requested the rescan and Android settings. Codex applied them.
+
+## 03-12-2026 - Remove four unreferenced images
+Options: Keep the unused image files / remove them from the Unity project
+Chose: Remove WhiteBackground.png, pause.png, Round Over Alpha.png, and Round Over no alpha.jpg with their metadata because no project assets reference them.\
+AI: Checked Unity references, removed the four files, and verified the remaining scene assets.\
+Who: Valeri requested the cleanup. Codex applied it.
+
+## 03-12-2026 - Restore the Level start background
+Options: Use the landscape layer by itself / recover the original Level start image
+Chose: Restore HitYa_Level_1_start_background.jpg and its Unity metadata from Git so Level resolves its existing high-resolution background reference.\
+AI: Restored the original files and verified the SpriteRenderer in Unity.\
+Who: Valeri requested the restoration. Codex recovered the asset.
+
+## 02-12-2026 - Adjust the Home logo and stickman layout
+Options: Keep the existing layout / enlarge the logo, move the platform and stickman toward the Play button, and enlarge the stickman
+Chose: Enlarge the HIT YA! logo by about 12% while keeping it centered and preserving its aspect ratio. Move the platform and stickman down by 14.2% of the viewport height and enlarge the stickman by about 15%, keeping his feet centered on the grass.\
+AI: Wasn't used\
+Who: Valeri handled all changes.
+
+## 02-12-2026 - Ground under the Home stickman
+Options: Leave the stickman above the background / place the supplied land image under the stickman
+Chose: Center the grass surface of land.png at the stickman's feet and draw it behind the animation. Scale the platform with the viewport width and preserve its proportions.\
+AI: Imported the complete image as one sprite, positioned it in Home, and checked the result in the portrait Game View.\
+Who: Valeri supplied the image and requested the placement. Codex assembled the scene.
+
+## 02-12-2026 - HitYa logo on Home
+Options: Leave the area above the stickman open / place the supplied HitYa logo there
+Chose: Center hityaText.png between the top bar and the stickman. Import the full graphic as one sprite and preserve its aspect ratio in the Home canvas.\
+AI: Adjusted the sprite import and added the image to Home.\
+Who: Valeri supplied the image and chose its position. Codex placed it.
+
+## 02-12-2026 - Vibing stickman on Home
+Options: Keep Home static / add the provided vibing loop at the Loading and Level position
+Chose: Play the 16-frame vibing animation on Home at 12 frames per second. Match the Loading and Level framing so the stickman stays in the same place when the screen changes.\
+AI: Placed the saved animation in the Home scene.\
+Who: Valeri imported and sliced the sprite sheet and saved the animation.
+
 ## 26-11-2026 - Shop prices use the upgrade curve directly
 Options: Keep paid bat prices between 50 and 500 coins / use each bat tier's full upgrade-curve price
 Chose: Use EconomyConfig to calculate each bat's full price from its tier, without price limits. The curve prices Steel Bat at 40 coins and Flame Bat at 596 coins. Golden Slugger's deal price is half its 596-coin full price: 298 coins. This replaces the earlier 50-to-500-coin limit.\
 AI: Assisted Valeri with the catalog and scene-preview updates, then verified the displayed prices and deductions in Unity Play Mode.\
-Who: Valeri chose the direct upgrade curve and contributed to its implementation; Codex assisted with implementation and testing.
+Who: Valeri chose the direct upgrade curve and contributed to its implementation; Codex assisted with implementation.
 
 ## 26-11-2026 - Shop navigation and bat purchases
 Options: Keep Shop as a standalone scene / open Shop from Home

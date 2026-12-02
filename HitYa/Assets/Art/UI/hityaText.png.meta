@@ -1,10 +1,25 @@
 fileFormatVersion: 2
-guid: 9d36e46b451736645825edf8f854c3f1
+guid: ee38e8c1f4fd58f4fbe9fb2faedf094d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3419579445345109759
-    second: WhiteBackground_0
+      213: -3246856945245368828
+    second: hityaText_0
+  - first:
+      213: 1448927124779889392
+    second: hityaText_1
+  - first:
+      213: 1864613977578628589
+    second: hityaText_2
+  - first:
+      213: 7337385876349808439
+    second: hityaText_3
+  - first:
+      213: -6986565236024530230
+    second: hityaText_4
+  - first:
+      213: 9178809418006877550
+    second: hityaText_5
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +61,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -141,13 +156,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WhiteBackground_0
+      name: hityaText_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 1080
-        height: 1920
+        x: 64
+        y: 64
+        width: 1039
+        height: 563
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -156,8 +171,118 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ff6c5094369c47f20800000000000000
-      internalID: 3419579445345109759
+      spriteID: 40ec3269fc8d0f2d0800000000000000
+      internalID: -3246856945245368828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hityaText_1
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 584
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f2fee11b8f9b1410800000000000000
+      internalID: 1448927124779889392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hityaText_2
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 578
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de56dc0988070e910800000000000000
+      internalID: 1864613977578628589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hityaText_3
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 51
+        width: 1015
+        height: 561
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73f6cc35491a3d560800000000000000
+      internalID: 7337385876349808439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hityaText_4
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 178
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aca2aaa2febba0f90800000000000000
+      internalID: -6986565236024530230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hityaText_5
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 103
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e655f45c88ea16f70800000000000000
+      internalID: 9178809418006877550
       vertices: []
       indices: 
       edges: []
@@ -166,7 +291,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -176,7 +301,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      WhiteBackground_0: 3419579445345109759
+      hityaText_0: -3246856945245368828
+      hityaText_1: 1448927124779889392
+      hityaText_2: 1864613977578628589
+      hityaText_3: 7337385876349808439
+      hityaText_4: -6986565236024530230
+      hityaText_5: 9178809418006877550
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
