@@ -1,3 +1,9 @@
+## 03-12-2026 - Frame rate
+Options: Keep Unity's Android default of 30 FPS / always target 60 FPS / target 60 FPS with 30 FPS for phones that can't handle it
+Chose: 60 FPS when possible, because it is smoother and a better experience for the player. To prevent constant jitter, phones that can't handle 60 FPS are set to 30 FPS.\
+AI: Gemini, used as help for ideas and implementation\
+Who: Amit
+
 ## 03-12-2026 - Android overrides after the texture cleanup
 Options: Keep the earlier selection / reset the prior overrides and rank the remaining imported textures
 Chose: Rank the 55 remaining textures by Unity Editor memory with Android selected. Override the Round Over banner at Max Size 1024 with ASTC 6x6, the Level start background at 2048 with ASTC 4x4 for its line art, and the Loading background at 2048 with ASTC 6x6. Disable mipmaps for all three.\
