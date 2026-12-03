@@ -21,4 +21,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Loading.unity
     guid: e37179f7e8f45684db7e2c04ae129ac5
   m_configObjects:
+    com.unity.adaptivePerformance.basic.provider_settings: {fileID: 11400000, guid: eca24395bd4d81348a573c6a55f5d85e, type: 2}
+    com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 9badc5ab2bd77334ca891833c1e0c813, type: 2}
+    com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000, guid: d59346d80e3d9624e836d51bcbe9afc5, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

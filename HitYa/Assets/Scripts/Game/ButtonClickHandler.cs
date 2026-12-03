@@ -54,15 +54,19 @@ public class ButtonClickHandler : MonoBehaviour
     {
         if (playing && stickmanLauncher != null)
         {
-            dis = stickmanLauncher.CurrentDistance;
-            distance.text = "Distance: " + dis;
+            int newDis = stickmanLauncher.CurrentDistance;
+            if (newDis != dis)
+            {
+                dis = newDis;
+                distance.SetText("Distance: {0}", dis);
+            }
         }
     }
 
     private void HandleLanded(int finalDistance)
     {
         dis = finalDistance;
-        distance.text = "Distance: " + dis;
+        distance.SetText("Distance: {0}", dis);
         FinishRun(); // Calls GameSystems.Coins.AwardForDistance(dis)
     }
 
@@ -125,11 +129,11 @@ public class ButtonClickHandler : MonoBehaviour
             button.SetActive(false);
             powerBar.SetActive(false);
             powerArrow.gameObject.SetActive(false);
-            distance.text = "Distance: " + dis;
+            distance.SetText("Distance: {0}", dis);
             runStarted = true;
             playing = true;
 
-            Debug.Log($"Angle Hit: {angleHit} | Power Hit: {powerHit}");
+            GameLog.Log($"Angle Hit: {angleHit} | Power Hit: {powerHit}");
         }
 
     }
@@ -152,19 +156,19 @@ public class ButtonClickHandler : MonoBehaviour
         if (stickmanLauncher != null)
         {
             dis = stickmanLauncher.CurrentDistance;
-            distance.text = "Distance: " + dis;
+            distance.SetText("Distance: {0}", dis);
         }
         if (!runStarted || rewardClaimed) return 0;
         if (GameSystems.Coins == null)
         {
-            Debug.LogError("Coin service is unavailable. Start the game from Bootstrap.");
+            GameLog.LogError("Coin service is unavailable. Start the game from Bootstrap.");
             return 0;
         }
 
         int reward = GameSystems.Coins.AwardForDistance(dis);
         rewardClaimed = true;
         playing = false;
-        Debug.Log($"Run finished at distance {dis}: earned {reward} coins.");
+        GameLog.Log($"Run finished at distance {dis}: earned {reward} coins.");
         return reward;
     }
 }
