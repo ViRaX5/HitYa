@@ -10,6 +10,7 @@ public static class BackendInit
     
     public static async Task<bool> InitializeAsync(string env)
     {
+        Environment = env;   // remembered even when this start is offline, so a later retry uses the same environment
 
         try
         {
@@ -50,6 +51,7 @@ public static class BackendInit
     }
 
     public static bool IsOnline { get; private set;}
+    public static string Environment { get; private set; } = "development";
     public static string PlayerId
     {
         get

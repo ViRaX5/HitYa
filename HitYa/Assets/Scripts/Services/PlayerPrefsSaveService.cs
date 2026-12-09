@@ -26,5 +26,10 @@ public class PlayerPrefsSaveService : ISaveService
     {
         return Task.CompletedTask;
     }
+
+    public Task LoadForSwitchedAccountAsync()
+    {
+        return Task.CompletedTask;
+    }
 }
 
