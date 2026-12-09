@@ -1,50 +1,38 @@
-## 03-12-2026 - Frame rate
-Options: Keep Unity's Android default of 30 FPS / always target 60 FPS / target 60 FPS with 30 FPS for phones that can't handle it
-Chose: 60 FPS when possible, because it is smoother and a better experience for the player. To prevent constant jitter, phones that can't handle 60 FPS are set to 30 FPS.\
-AI: Gemini, used as help for ideas and implementation\
-Who: Amit
+## 08-12-2026 - Save progress offline and upload it on reconnect
+Options: Require a cloud connection at startup / save progress on-device and upload it in the background
+Chose: Keep PlayerPrefs as the gameplay save and upload coins, owned bats, and the equipped bat to Unity Cloud Save under the installation's anonymous player account. Pending uploads survive restarts so players can keep earning and spending coins offline.\
+AI: Implemented the pending flag, snapshot upload, and retry through the existing Bootstrap flow.\
+Who: Valeri requested offline play and sync. Codex implemented it.
+
+## 08-12-2026 - Enter Valley from the planet map
+Options: Open gameplay from Home / select Valley on Map before loading gameplay
+Chose: Open Map from Home and start Level through the existing animated Loading scene when Valley is selected. This makes the map the entry point for choosing a planet.\
+AI: Wasn't used.\
+Who: Valeri requested the flow. Codex implemented it.
+
+## 04-12-2026 - Use a portrait Map with an upward route
+Options: Show all planets together / use a scrollable portrait route
+Chose: Use the shared UIRoot canvas and safe area. Open at Valley at the bottom, with Sport Park, Park, and Ice above it in order. Alternate the planets left and right, with each name centered below its planet in matching uppercase type. Use tighter spacing so roughly two planets fit on screen. Navigate by swiping and show the planet names and Start planet marker.\
+AI: Set up the Unity scene, portrait orientation, labels, and swipe navigation. Checked both ends of the route in Play Mode.\
+Who: Valeri 
+
+## 04-12-2026 - Scroll a black-ink Milky Way with the planets
+Options: Use a fixed backdrop / scroll a vertical ink illustration with the route
+Chose: Use MapBlackInkMilkyWay.png for the vertical black-ink Milky Way on white. Mirror the artwork to span the route and scroll it with the planets. Place a black circle at 50% opacity behind each planet and use 13 black dots with white borders between each pair.\
+AI: Used built-in imagegen for the backdrop and assembled the art and route markers in Unity. Verified that the backdrop moves with the planets in Play Mode.\
+Who: Valeri 
 
 ## 03-12-2026 - Android overrides after the texture cleanup
 Options: Keep the earlier selection / reset the prior overrides and rank the remaining imported textures
 Chose: Rank the 55 remaining textures by Unity Editor memory with Android selected. Override the Round Over banner at Max Size 1024 with ASTC 6x6, the Level start background at 2048 with ASTC 4x4 for its line art, and the Loading background at 2048 with ASTC 6x6. Disable mipmaps for all three.\
 AI: Reset the prior overrides, rescanned the project, and verified the three replacement imports in Unity.\
-Who: Valeri requested the rescan and Android settings. Codex applied them.
+Who: Valeri 
 
-## 03-12-2026 - Remove four unreferenced images
-Options: Keep the unused image files / remove them from the Unity project
-Chose: Remove WhiteBackground.png, pause.png, Round Over Alpha.png, and Round Over no alpha.jpg with their metadata because no project assets reference them.\
-AI: Checked Unity references, removed the four files, and verified the remaining scene assets.\
-Who: Valeri requested the cleanup. Codex applied it.
-
-## 03-12-2026 - Restore the Level start background
-Options: Use the landscape layer by itself / recover the original Level start image
-Chose: Restore HitYa_Level_1_start_background.jpg and its Unity metadata from Git so Level resolves its existing high-resolution background reference.\
-AI: Restored the original files and verified the SpriteRenderer in Unity.\
-Who: Valeri requested the restoration. Codex recovered the asset.
-
-## 02-12-2026 - Adjust the Home logo and stickman layout
-Options: Keep the existing layout / enlarge the logo, move the platform and stickman toward the Play button, and enlarge the stickman
-Chose: Enlarge the HIT YA! logo by about 12% while keeping it centered and preserving its aspect ratio. Move the platform and stickman down by 14.2% of the viewport height and enlarge the stickman by about 15%, keeping his feet centered on the grass.\
-AI: Wasn't used\
-Who: Valeri handled all changes.
-
-## 02-12-2026 - Ground under the Home stickman
-Options: Leave the stickman above the background / place the supplied land image under the stickman
-Chose: Center the grass surface of land.png at the stickman's feet and draw it behind the animation. Scale the platform with the viewport width and preserve its proportions.\
-AI: Imported the complete image as one sprite, positioned it in Home, and checked the result in the portrait Game View.\
-Who: Valeri supplied the image and requested the placement. Codex assembled the scene.
-
-## 02-12-2026 - HitYa logo on Home
-Options: Leave the area above the stickman open / place the supplied HitYa logo there
-Chose: Center hityaText.png between the top bar and the stickman. Import the full graphic as one sprite and preserve its aspect ratio in the Home canvas.\
-AI: Adjusted the sprite import and added the image to Home.\
-Who: Valeri supplied the image and chose its position. Codex placed it.
-
-## 02-12-2026 - Vibing stickman on Home
-Options: Keep Home static / add the provided vibing loop at the Loading and Level position
-Chose: Play the 16-frame vibing animation on Home at 12 frames per second. Match the Loading and Level framing so the stickman stays in the same place when the screen changes.\
-AI: Placed the saved animation in the Home scene.\
-Who: Valeri imported and sliced the sprite sheet and saved the animation.
+## 02-12-2026 - Home logo, platform, and vibing stickman
+Options: Keep Home static / add the supplied logo, platform, and vibing loop
+Chose: Center the HIT YA! logo between the top bar and the stickman, enlarge it by about 12%, and keep its aspect ratio. Play the 16-frame vibing loop at 12 frames per second, using the Loading and Level framing as the starting point. Place land.png behind the stickman, with his feet centered on the grass, and scale the platform proportionally with the viewport width. Move the platform and stickman 14.2% of the viewport height toward the Play button and enlarge the stickman by about 15%.\
+AI: Adjusted the sprite imports for the logo and platform, placed the images and the saved animation in Home, and checked the platform placement in the portrait Game View.\
+Who: Valeri supplied the art, imported and sliced the sprite sheet, saved the animation, and made the final size and position adjustments. Codex handled the initial scene placement.
 
 ## 26-11-2026 - Shop prices use the upgrade curve directly
 Options: Keep paid bat prices between 50 and 500 coins / use each bat tier's full upgrade-curve price

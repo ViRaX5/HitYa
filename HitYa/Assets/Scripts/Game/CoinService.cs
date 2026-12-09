@@ -2,7 +2,7 @@ using System;
 
 public class CoinService : ICoinService
 {
-    private const string CoinsKey = "coins";
+    internal const string CoinsKey = "coins";
     private readonly ISaveService save;
 
     public CoinService(ISaveService saveService)

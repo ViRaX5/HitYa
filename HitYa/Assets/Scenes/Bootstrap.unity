@@ -164,6 +164,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bootstrap
   economy: {fileID: 11400000, guid: f58efaffceecbfe4093cc2de7adb739e, type: 2}
+  enableAdaptiveFallback: 1
+  minRamMbFor60Fps: 4096
+  minCoresFor60Fps: 4
+  fallbackFpsThreshold: 45
+  requiredSlowDuration: 4
+  graceDuration: 2
 --- !u!1 &1322259072
 GameObject:
   m_ObjectHideFlags: 0

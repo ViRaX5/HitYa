@@ -23,7 +23,16 @@ public class Bootstrap : MonoBehaviour
         ConfigureFrameRate();    // Start by checking phone specs, 30 fps for old, 60 fps for new, then monitor if 60 to make sure hardware can handle it, and revert to 30 if it cant
 
         // Start every service here, in order (next follow-along)
-        Services.Save = new PlayerPrefsSaveService();
+        var progressKeys = new string[BatCatalog.Count + 1];
+        progressKeys[0] = CoinService.CoinsKey;
+        progressKeys[1] = BatCatalog.EquippedKey;
+        for (int bat = 1; bat < BatCatalog.Count; bat++)
+        {
+            progressKeys[bat + 1] = BatCatalog.OwnershipKey(bat);
+        }
+
+        var save = new PlayerPrefsSaveService(progressKeys);
+        Services.Save = save;
         Services.Settings = new SettingsService(Services.Save);
         GameSystems.Coins = new CoinService(Services.Save);
 
@@ -31,6 +40,8 @@ public class Bootstrap : MonoBehaviour
 
         // Bootstrap.cs: a field, and one line right after Save
         Services.Config = new ScriptableObjectConfigService(economy);   // 2 · config
+
+        gameObject.AddComponent<ProgressSync>().Configure(save);
 
         GameLog.Log("Bootstrap: services ready");
         SceneManager.LoadScene("Home");      // only now: the first screen
