@@ -26,10 +26,12 @@ public class Bootstrap : MonoBehaviour
     async void Start()
     {
         string environment = Debug.isDebugBuild ? "development" : "production";
-        bool online = await BackendInit.InitializeAsync(environment);
-        //Services.Save = new CloudSaveServices(online);
-        //await Services.Save.LoadAsync();
-        Services.Save = new PlayerPrefsSaveService();
+        await BackendInit.InitializeAsync(environment);
+        var saveService = new OurCloudSaveService(environment);
+        await saveService.LoadAsync();
+        Services.Save = saveService;
+        _ = Services.Save.PushAsync();
+        //Services.Save = new PlayerPrefsSaveService();
         Services.Settings = new SettingsService(Services.Save);
         GameSystems.Coins = new CoinService(Services.Save);
         AudioListener.pause = !Services.Settings.SoundOn;    // apply the saved sound setting on start
@@ -76,5 +78,21 @@ public class Bootstrap : MonoBehaviour
         GameLog.LogDev($"[Bootstrap] RAM={SystemInfo.systemMemorySize}MB, Cores={SystemInfo.processorCount}, ScreenHz={Screen.currentResolution.refreshRateRatio.value:F1}, Target60={target60}");
 
         return target60;
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused && Services.Save != null)
+        {
+            _ = Services.Save.PushAsync();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        if (Services.Save != null)
+        {
+            _ = Services.Save.PushAsync();
+        }
     }
 }

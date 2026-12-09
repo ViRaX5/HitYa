@@ -1,15 +1,10 @@
-using System;
 using TMPro;
-using Unity.Burst.Intrinsics;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
-using static Unity.Burst.Intrinsics.X86.Avx;
+using UnityEngine.SceneManagement;
 
 public class RoundOver : MonoBehaviour
 {
-    [SerializeField] ButtonClickHandler ButtonClick;
-
     [SerializeField] GameObject roundOver;
 
     [SerializeField] Launcher stickmanLauncher;
@@ -19,6 +14,7 @@ public class RoundOver : MonoBehaviour
 
     private Canvas _roundOverCanvas;
     private GraphicRaycaster _roundOverRaycaster;
+    private bool _rewardClaimed;
 
     private void Awake()
     {
@@ -72,7 +68,7 @@ public class RoundOver : MonoBehaviour
 
     private void HandleLanded(int finalDistance)
     {
-        int coinsEarned = ButtonClick != null ? ButtonClick.FinishRun() : 0;
+        int coinsEarned = FinishRun(finalDistance);
 
         if (coinsText != null)
         {
@@ -85,6 +81,28 @@ public class RoundOver : MonoBehaviour
         }
 
         EndRound();
+    }
+
+    private int FinishRun(int finalDistance)
+    {
+        if (_rewardClaimed) return 0;
+
+        if (GameSystems.Coins == null)
+        {
+            GameLog.LogError("Coin service is unavailable. Start the game from Bootstrap.");
+            return 0;
+        }
+
+        int reward = GameSystems.Coins.AwardForDistance(finalDistance);
+        _rewardClaimed = true;
+        GameLog.Log($"Run finished at distance {finalDistance}: earned {reward} coins.");
+
+        if (Services.Save != null)
+        {
+            _ = Services.Save.PushAsync();
+        }
+
+        return reward;
     }
 
     public void EndRound()
@@ -108,15 +126,13 @@ public class RoundOver : MonoBehaviour
 
     public void HomeButton()
     {
-        ButtonClick.FinishRun();
         Time.timeScale = 1;
-        UnityEngine.SceneManagement.SceneManager.LoadScene("Home");
+        SceneManager.LoadScene("Home");
     }
 
     public void RetryButton()
     {
-        ButtonClick.FinishRun();
         Time.timeScale = 1;
-        UnityEngine.SceneManagement.SceneManager.LoadScene("Level");
+        SceneManager.LoadScene("Level");
     }
 }

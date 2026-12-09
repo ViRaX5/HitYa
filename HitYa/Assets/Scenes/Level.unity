@@ -951,7 +951,7 @@ MonoBehaviour:
   angleArrow: {fileID: 555256556}
   powerArrow: {fileID: 1756545530}
   stickmanLauncher: {fileID: 1064580411}
-  strength: 105
+  strength: 102
   playing: 0
 --- !u!4 &335815843
 Transform:
@@ -3351,7 +3351,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf5c5f969e46eb147a98d594ed00c748, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
-  ButtonClick: {fileID: 335815842}
   pauseMenu: {fileID: 845726189}
 --- !u!1 &860086963
 GameObject:
@@ -3799,7 +3798,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 733b091f1e6bda743b640a93a49e7e59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::RoundOver
-  ButtonClick: {fileID: 335815842}
   roundOver: {fileID: 2132112074}
   stickmanLauncher: {fileID: 1064580411}
   coinsText: {fileID: 840138565}

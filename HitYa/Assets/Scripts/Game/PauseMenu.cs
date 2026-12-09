@@ -1,8 +1,8 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PauseMenu : MonoBehaviour
 {
-    [SerializeField] ButtonClickHandler ButtonClick;
 
     [SerializeField] GameObject pauseMenu;
 
@@ -20,15 +20,13 @@ public class PauseMenu : MonoBehaviour
 
     public void HomeButton()
     {
-        ButtonClick.FinishRun();
         Time.timeScale = 1;
-        UnityEngine.SceneManagement.SceneManager.LoadScene("Home");
+        SceneManager.LoadScene("Home");
     }
 
     public void RetryButton()
     {
-        ButtonClick.FinishRun();
         Time.timeScale = 1;
-        UnityEngine.SceneManagement.SceneManager.LoadScene("Level");
+        SceneManager.LoadScene("Level");
     }
 }

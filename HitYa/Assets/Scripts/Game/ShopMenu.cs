@@ -63,9 +63,9 @@ public class ShopMenu : MonoBehaviour
         {
             Services.Save.SetInt(BatCatalog.EquippedKey, selectedBat);
         }
-        else
+        else if (Services.Coins != null && Services.Coins.TryPurchase(BatCatalog.Price(selectedBat), BatCatalog.OwnershipKey(selectedBat)))
         {
-            Services.Coins?.TryPurchase(BatCatalog.Price(selectedBat), BatCatalog.OwnershipKey(selectedBat));
+            _ = Services.Save.PushAsync();
         }
 
         Show();
