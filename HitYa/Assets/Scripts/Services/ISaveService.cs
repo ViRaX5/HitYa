@@ -9,5 +9,6 @@ public interface ISaveService
 
     Task LoadAsync();
     Task PushAsync();
+    Task LoadForSwitchedAccountAsync();   // after a sign-in to another account: that account's cloud save replaces the one on this phone
 }
 

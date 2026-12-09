@@ -6,7 +6,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using Unity.Services.Authentication;
 using Unity.Services.CloudSave;
+using Unity.Services.Core;
 
 
 public class OurCloudSaveService : ISaveService
@@ -26,6 +28,10 @@ public class OurCloudSaveService : ISaveService
     private readonly string _backupPath;
     private readonly string _environment;
 
+    private static bool HasSignedInPlayer =>
+        UnityServices.State == ServicesInitializationState.Initialized &&
+        AuthenticationService.Instance.IsSignedIn;
+
     public OurCloudSaveService(string environment)
     {
         if(environment == "development" || environment == "production")
@@ -44,25 +50,39 @@ public class OurCloudSaveService : ISaveService
     public async Task LoadAsync()
     {
         LoadLocal();
-        if (!BackendInit.IsOnline) return;
+        if (!BackendInit.IsOnline || !HasSignedInPlayer) return;
+
+        string currentPlayerId = AuthenticationService.Instance.PlayerId;
+        bool foreignLocalSave = _hasLocalFile
+            && !string.IsNullOrEmpty(_data.playerId)
+            && !string.Equals(_data.playerId, currentPlayerId, StringComparison.Ordinal);
         try
         {
             var items = await CloudSaveService.Instance.Data.Player.LoadAsync(new HashSet<string> { _CloudKey });
+            if (foreignLocalSave)
+            {
+                // The cloud answered: only now drop the save of the other player on this phone
+                GameLog.LogWarning("[Load] Local save belongs to another player; discarding it.");
+                ResetLocalState();
+                _tamperDetected = false;
+                DeleteLocalFiles();
+            }
             if(!items.TryGetValue(_CloudKey, out var item))
             {
-                HandleMissingCloudSave();
+                HandleMissingCloudSave(currentPlayerId);
                 return;
             }
             SaveData cloudData = item.Value.GetAs<SaveData>();
             if(cloudData == null)
             {
-                HandleMissingCloudSave();
+                HandleMissingCloudSave(currentPlayerId);
                 return;
             }
             cloudData.values ??= new Dictionary<string, int>();
             if(!_hasLocalFile || cloudData.savedAtUtc >= _data.savedAtUtc)
             {
                 bool wasTampered = _tamperDetected;
+                cloudData.playerId = currentPlayerId;
                 _data = cloudData;
                 _hasLocalFile = true;
                 _isDirty = false;
@@ -71,6 +91,7 @@ public class OurCloudSaveService : ISaveService
             }
             else
             {
+                _data.playerId = currentPlayerId;
                 _isDirty = true;
                 SaveLocal();
             }
@@ -78,6 +99,69 @@ public class OurCloudSaveService : ISaveService
         catch (Exception e)
         {
             GameLog.LogWarning($"[Load] Cloud load failed: {e.Message}");
+            if (foreignLocalSave)
+            {
+                _tamperDetected = true;   // the save of another player stays on disk, locked, until the cloud answers
+            }
+        }
+    }
+
+    // Called by AccountMenu after a sign-in to another account. save.json belongs to the player from before,
+    // so the newer-wins rule of LoadAsync doesn't apply: the cloud save of the account replaces it.
+    public async Task LoadForSwitchedAccountAsync()
+    {
+        if (!HasSignedInPlayer)
+        {
+            GameLog.LogWarning("[Load] Switched account load aborted: no signed-in player. Locking saves until cloud sync.");
+            LockAsForeignSave();
+            return;
+        }
+
+        string currentPlayerId = AuthenticationService.Instance.PlayerId;
+        if (_hasLocalFile && string.Equals(_data.playerId, currentPlayerId, StringComparison.Ordinal))
+        {
+            await LoadAsync();    // signed in again to the same player: the save on this phone is its own, so newer wins as usual
+            return;
+        }
+        try
+        {
+            var items = await CloudSaveService.Instance.Data.Player.LoadAsync(new HashSet<string> { _CloudKey });
+
+            // The cloud answered: only now drop the guest save on this phone
+            ResetLocalState();
+            _tamperDetected = false;
+            DeleteLocalFiles();
+
+            SaveData cloudData = items.TryGetValue(_CloudKey, out var item) ? item.Value.GetAs<SaveData>() : null;
+            if (cloudData == null)
+            {
+                _data.playerId = currentPlayerId;    // the account has no save yet: start clean
+                return;
+            }
+
+            cloudData.values ??= new Dictionary<string, int>();
+            cloudData.playerId = currentPlayerId;
+            _data = cloudData;
+            _hasLocalFile = true;
+            _isDirty = false;
+            SaveLocal(createBackup: false);
+        }
+        catch (Exception e)
+        {
+            GameLog.LogWarning($"[Load] Cloud load after account switch failed: {e.Message}. Locking saves until cloud sync.");
+            LockAsForeignSave();
+        }
+    }
+
+    // Keeps the guest save on disk but marks it as another player's, so LoadAsync discards it
+    // at the next online start and PushAsync never uploads it to the account.
+    private void LockAsForeignSave()
+    {
+        _tamperDetected = true;
+        if (_hasLocalFile && string.IsNullOrEmpty(_data.playerId))
+        {
+            _data.playerId = "previous player";
+            SaveLocal(createBackup: false);
         }
     }
 
@@ -90,20 +174,34 @@ public class OurCloudSaveService : ISaveService
         }
         if (!_isDirty || _isPushing) return;
         _isPushing = true;
+        string activePlayerId = null;
         try
         {
-            if (!BackendInit.IsOnline)
+            if (!BackendInit.IsOnline || !HasSignedInPlayer)
             {
                 bool connected = await BackendInit.InitializeAsync(_environment);
-                if (!connected) return;
+                if (!connected || !HasSignedInPlayer) return;
             }
+
+            activePlayerId = AuthenticationService.Instance.PlayerId;
+            if (!string.IsNullOrEmpty(_data.playerId) &&
+                !string.Equals(_data.playerId, activePlayerId, StringComparison.Ordinal))
+            {
+                GameLog.LogWarning("[Push] Refused: local save belongs to a different player.");
+                return;
+            }
+
+            _data.playerId = activePlayerId;
             long pushedTimestamp = _data.savedAtUtc;
             var dataToSave = new Dictionary<string, object>
             {
                 {_CloudKey, _data }
             };
             await CloudSaveService.Instance.Data.Player.SaveAsync(dataToSave);
-            if(_data.savedAtUtc == pushedTimestamp)
+            // A sign-in to another account during the upload replaces _data: then this push must not mark it clean
+            if(!_tamperDetected &&
+               _data.savedAtUtc == pushedTimestamp &&
+               string.Equals(_data.playerId, activePlayerId, StringComparison.Ordinal))
             {
                 _isDirty = false;
                 SaveLocal(createBackup: false);
@@ -112,7 +210,11 @@ public class OurCloudSaveService : ISaveService
         catch(Exception e)
         {
             GameLog.LogWarning($"[Push] Cloud push failed: {e.Message}");
-            _isDirty = true;
+            if (!_tamperDetected &&
+                (activePlayerId == null || string.Equals(_data.playerId, activePlayerId, StringComparison.Ordinal)))
+            {
+                _isDirty = true;
+            }
         }
         finally
         {
@@ -146,16 +248,21 @@ public class OurCloudSaveService : ISaveService
             GameLog.LogWarning("Tampered file detected, stopping sync");
             return;
         }
+        if (string.IsNullOrEmpty(_data.playerId) && HasSignedInPlayer)
+        {
+            _data.playerId = AuthenticationService.Instance.PlayerId;
+        }
         _data.savedAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         _isDirty = true;
         _hasLocalFile = true;
         SaveLocal();
     }
 
-    private void HandleMissingCloudSave()
+    private void HandleMissingCloudSave(string currentPlayerId)
     {
         if (_hasLocalFile)
         {
+            _data.playerId = currentPlayerId;
             _isDirty = true;
             SaveLocal();
         }
@@ -163,7 +270,12 @@ public class OurCloudSaveService : ISaveService
         {
             // Cloud confirmed empty for this account; clear corrupted files so the player isn't locked out
             _tamperDetected = false;
-            DeleteCorruptedFiles();
+            DeleteLocalFiles();
+            _data.playerId = currentPlayerId;
+        }
+        else
+        {
+            _data.playerId = currentPlayerId;
         }
     }
 
@@ -275,7 +387,7 @@ public class OurCloudSaveService : ISaveService
         }
     }
 
-    private void DeleteCorruptedFiles()
+    private void DeleteLocalFiles()
     {
         try
         {
@@ -284,7 +396,7 @@ public class OurCloudSaveService : ISaveService
         }
         catch (Exception e)
         {
-            GameLog.LogWarning($"[Load] Failed deleting corrupted save files: {e.Message}");
+            GameLog.LogWarning($"[Load] Failed deleting local save files: {e.Message}");
         }
     }
 
@@ -307,6 +419,7 @@ public class OurCloudSaveService : ISaveService
     {
         public int version = 1;
         public long savedAtUtc;
+        public string playerId;            // the player this save belongs to; a save of another player is never uploaded
         public Dictionary<string, int> values = new();
     }
 

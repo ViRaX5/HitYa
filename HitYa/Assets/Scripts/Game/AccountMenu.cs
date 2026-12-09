@@ -5,6 +5,7 @@ using TMPro;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class AccountMenu : MonoBehaviour
 {
@@ -49,21 +50,22 @@ public class AccountMenu : MonoBehaviour
         confirmText.SetText(register ? "REGISTER" : "SIGN IN");
         switchText.SetText(register ? "Already have an account?" : "Don't have an account?");
         passwordInput.text = "";
-        statusText.SetText("");
+        statusText.SetText(register ? "" : "Signing in loads your account and replaces the progress on this phone.");
     }
 
     // Adds a username and password to the player who is signed in now, so the Player ID and its save stay the same.
     private async void Register()
     {
         if (busy || !CheckInput(out string username, out string password)) return;
-        if (!IsSignedIn())
-        {
-            statusText.SetText("You're offline. Try again when you're connected.");
-            return;
-        }
 
         busy = true;
         statusText.SetText("Linking...");
+        if (!await Connect())
+        {
+            statusText.SetText("You're offline. Try again when you're connected.");
+            busy = false;
+            return;
+        }
         try
         {
             await AuthenticationService.Instance.AddUsernamePasswordAsync(username, password);
@@ -81,22 +83,24 @@ public class AccountMenu : MonoBehaviour
     private async void SignIn()
     {
         if (busy || !CheckInput(out string username, out string password)) return;
-        if (UnityServices.State != ServicesInitializationState.Initialized)
-        {
-            statusText.SetText("You're offline. Try again when you're connected.");
-            return;
-        }
 
         busy = true;
         statusText.SetText("Signing in...");
+        if (!await Connect())
+        {
+            statusText.SetText("You're offline. Try again when you're connected.");
+            busy = false;
+            return;
+        }
         try
         {
             // Bootstrap already signed in an anonymous player. Sign it out first, or the sign-in is refused.
             if (AuthenticationService.Instance.IsSignedIn) AuthenticationService.Instance.SignOut();
             await AuthenticationService.Instance.SignInWithUsernamePasswordAsync(username, password);
+            await Services.Save.LoadForSwitchedAccountAsync();   // the account's cloud save replaces the save on this phone
+            AudioListener.pause = !Services.Settings.SoundOn;    // the account's own sound setting, as Bootstrap does
             busy = false;
-            // Next: load this player's save with Cloud Save and reopen Home, once Amit's save service is merged.
-            Close();
+            SceneManager.LoadScene("Home");                      // reopen Home so coins and bats show the account's progress
             return;
         }
         catch (RequestFailedException e)
@@ -122,8 +126,13 @@ public class AccountMenu : MonoBehaviour
         }
     }
 
-    private static bool IsSignedIn() =>
-        UnityServices.State == ServicesInitializationState.Initialized && AuthenticationService.Instance.IsSignedIn;
+    // If the game started offline, tries to connect again with the environment Bootstrap chose.
+    private static async Task<bool> Connect()
+    {
+        if (UnityServices.State == ServicesInitializationState.Initialized && AuthenticationService.Instance.IsSignedIn)
+            return true;
+        return await BackendInit.InitializeAsync(BackendInit.Environment);
+    }
 
     // Unity's rules: username 3-20 letters, digits or . - @ _, password 8-30 with an uppercase letter, a lowercase letter, a digit and a symbol
     private bool CheckInput(out string username, out string password)
