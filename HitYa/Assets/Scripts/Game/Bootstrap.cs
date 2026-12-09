@@ -31,7 +31,7 @@ public class Bootstrap : MonoBehaviour
         await saveService.LoadAsync();
         Services.Save = saveService;
         _ = Services.Save.PushAsync();
-        //Services.Save = new PlayerPrefsSaveService();
+
         Services.Settings = new SettingsService(Services.Save);
         GameSystems.Coins = new CoinService(Services.Save);
         AudioListener.pause = !Services.Settings.SoundOn;    // apply the saved sound setting on start
@@ -65,12 +65,6 @@ public class Bootstrap : MonoBehaviour
 
     private bool CanTarget60Fps()
     {
-        //double screenHz = Screen.currentResolution.refreshRateRatio.value;
-        //bool lowSpecDevice = SystemInfo.systemMemorySize <= minRamMbFor60Fps
-        //                     || SystemInfo.processorCount <= minCoresFor60Fps;
-
-        //return !lowSpecDevice && screenHz >= 55.0;
-
         bool lowSpecDevice = SystemInfo.systemMemorySize <= minRamMbFor60Fps
                          || SystemInfo.processorCount <= minCoresFor60Fps;
         bool target60 = !lowSpecDevice;
@@ -78,6 +72,14 @@ public class Bootstrap : MonoBehaviour
         GameLog.LogDev($"[Bootstrap] RAM={SystemInfo.systemMemorySize}MB, Cores={SystemInfo.processorCount}, ScreenHz={Screen.currentResolution.refreshRateRatio.value:F1}, Target60={target60}");
 
         return target60;
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus && Services.Save != null)
+        {
+            _ = Services.Save.PushAsync();
+        }
     }
 
     private void OnApplicationPause(bool paused)

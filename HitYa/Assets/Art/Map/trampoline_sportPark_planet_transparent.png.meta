@@ -1,0 +1,652 @@
+fileFormatVersion: 2
+guid: d1d8fde814cb7a04fab7c1b6220d298e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5089200330940760864
+    second: Trampoline_sportpark_planet_transparent_0
+  - first:
+      213: -1989091599971880905
+    second: Trampoline_sportpark_planet_transparent_1
+  - first:
+      213: 6359931477246026562
+    second: Trampoline_sportpark_planet_transparent_2
+  - first:
+      213: -6560359583386855180
+    second: Trampoline_sportpark_planet_transparent_3
+  - first:
+      213: 7964773752700937419
+    second: Trampoline_sportpark_planet_transparent_4
+  - first:
+      213: 5212955394879700606
+    second: Trampoline_sportpark_planet_transparent_5
+  - first:
+      213: 2038751962824857437
+    second: Trampoline_sportpark_planet_transparent_6
+  - first:
+      213: 5116243642766746464
+    second: Trampoline_sportpark_planet_transparent_7
+  - first:
+      213: -2586169502669387858
+    second: Trampoline_sportpark_planet_transparent_8
+  - first:
+      213: 4709557094292866599
+    second: Trampoline_sportpark_planet_transparent_9
+  - first:
+      213: 3576333610496199306
+    second: Trampoline_sportpark_planet_transparent_10
+  - first:
+      213: -2567609690771446091
+    second: Trampoline_sportpark_planet_transparent_11
+  - first:
+      213: -4670813552294236276
+    second: Trampoline_sportpark_planet_transparent_12
+  - first:
+      213: 6997215623848658676
+    second: Trampoline_sportpark_planet_transparent_13
+  - first:
+      213: -3893518351607662134
+    second: Trampoline_sportpark_planet_transparent_14
+  - first:
+      213: -4102928491981780388
+    second: Trampoline_sportpark_planet_transparent_15
+  - first:
+      213: 1452864442473501867
+    second: Trampoline_sportpark_planet_transparent_16
+  - first:
+      213: 833672440553842666
+    second: Trampoline_sportpark_planet_transparent_17
+  - first:
+      213: 113627524915894397
+    second: Trampoline_sportpark_planet_transparent_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_0
+      rect:
+        serializedVersion: 2
+        x: 1100
+        y: 1623
+        width: 42
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 023468cbcb870a640800000000000000
+      internalID: 5089200330940760864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_1
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 1662
+        width: 32
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73076fd7ab35564e0800000000000000
+      internalID: -1989091599971880905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_2
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 1623
+        width: 44
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24323117bf3034850800000000000000
+      internalID: 6359931477246026562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_3
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 174
+        width: 1579
+        height: 1473
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f8956997bbe4f4a0800000000000000
+      internalID: -6560359583386855180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_4
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 1592
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc42816678f888e60800000000000000
+      internalID: 7964773752700937419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_5
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 768
+        width: 49
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7eb2cdef43285840800000000000000
+      internalID: 5212955394879700606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_6
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 778
+        width: 36
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d575e41cb1a1b4c10800000000000000
+      internalID: 2038751962824857437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_7
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 784
+        width: 15
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 063667f6c7c800740800000000000000
+      internalID: 5116243642766746464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_8
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 785
+        width: 25
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea741781a841c1cd0800000000000000
+      internalID: -2586169502669387858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_9
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 773
+        width: 49
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7264fb69935bb5140800000000000000
+      internalID: 4709557094292866599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_10
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 752
+        width: 52
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8a8ae37870b1a130800000000000000
+      internalID: 3576333610496199306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_11
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 765
+        width: 52
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b6a7bb07940e5cd0800000000000000
+      internalID: -2567609690771446091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_12
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 722
+        width: 44
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8feb6b32dfed2fb0800000000000000
+      internalID: -4670813552294236276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_13
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 702
+        width: 27
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f6005c798a1b1160800000000000000
+      internalID: 6997215623848658676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_14
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 698
+        width: 17
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac9f5fd10b177f9c0800000000000000
+      internalID: -3893518351607662134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_15
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 711
+        width: 35
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5ac89856487f07c0800000000000000
+      internalID: -4102928491981780388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_16
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 737
+        width: 53
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba4dd68438c992410800000000000000
+      internalID: 1452864442473501867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_17
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 585
+        width: 71
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae7ae3eeaacc19b00800000000000000
+      internalID: 833672440553842666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Trampoline_sportpark_planet_transparent_18
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 29
+        width: 129
+        height: 135
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d789153c1afa39100800000000000000
+      internalID: 113627524915894397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Trampoline_sportpark_planet_transparent_0: 5089200330940760864
+      Trampoline_sportpark_planet_transparent_1: -1989091599971880905
+      Trampoline_sportpark_planet_transparent_10: 3576333610496199306
+      Trampoline_sportpark_planet_transparent_11: -2567609690771446091
+      Trampoline_sportpark_planet_transparent_12: -4670813552294236276
+      Trampoline_sportpark_planet_transparent_13: 6997215623848658676
+      Trampoline_sportpark_planet_transparent_14: -3893518351607662134
+      Trampoline_sportpark_planet_transparent_15: -4102928491981780388
+      Trampoline_sportpark_planet_transparent_16: 1452864442473501867
+      Trampoline_sportpark_planet_transparent_17: 833672440553842666
+      Trampoline_sportpark_planet_transparent_18: 113627524915894397
+      Trampoline_sportpark_planet_transparent_2: 6359931477246026562
+      Trampoline_sportpark_planet_transparent_3: -6560359583386855180
+      Trampoline_sportpark_planet_transparent_4: 7964773752700937419
+      Trampoline_sportpark_planet_transparent_5: 5212955394879700606
+      Trampoline_sportpark_planet_transparent_6: 2038751962824857437
+      Trampoline_sportpark_planet_transparent_7: 5116243642766746464
+      Trampoline_sportpark_planet_transparent_8: -2586169502669387858
+      Trampoline_sportpark_planet_transparent_9: 4709557094292866599
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
