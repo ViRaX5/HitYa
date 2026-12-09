@@ -7,6 +7,8 @@ public interface ISaveService
     void SetInt(string key, int value);
     void SetInts(string firstKey, int firstValue, string secondKey, int secondValue);
 
+    bool HasUnsavedChanges { get; }      // true while there is progress the cloud doesn't have yet
+
     Task LoadAsync();
     Task PushAsync();
     Task LoadForSwitchedAccountAsync();   // after a sign-in to another account: that account's cloud save replaces the one on this phone

@@ -28,6 +28,8 @@ public class OurCloudSaveService : ISaveService
     private readonly string _backupPath;
     private readonly string _environment;
 
+    public bool HasUnsavedChanges => _isDirty;
+
     private static bool HasSignedInPlayer =>
         UnityServices.State == ServicesInitializationState.Initialized &&
         AuthenticationService.Instance.IsSignedIn;

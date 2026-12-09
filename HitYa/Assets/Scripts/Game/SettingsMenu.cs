@@ -1,8 +1,9 @@
-// SettingsMenu.cs (Assets/Scripts/Game): opens and closes the settings panel in the Home screen and shows the account state
+// SettingsMenu.cs (Assets/Scripts/Game): opens and closes the settings panel in the Home screen, shows the account state and logs out
 using TMPro;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SettingsMenu : MonoBehaviour
@@ -12,6 +13,11 @@ public class SettingsMenu : MonoBehaviour
     [SerializeField] Button linkButton;      // Link Your Account, not clickable once the account is linked
     [SerializeField] TextMeshProUGUI linkText;       // the label of the Link Your Account button
     [SerializeField] TextMeshProUGUI usernameText;   // "Signed in as ..." under the button, empty until linked
+    [SerializeField] GameObject logoutButton;        // Log Out, shown only when the account is linked
+    [SerializeField] TextMeshProUGUI logoutText;     // the label of the Log Out button
+
+    private bool confirming;                 // the first tap on Log Out asks "SURE?", the second logs out
+    private bool busy;                       // ignores taps while logging out
 
     public void Open()                       // Gear button: On Click → SettingsMenu.Open
     {
@@ -33,5 +39,48 @@ public class SettingsMenu : MonoBehaviour
         linkButton.interactable = !linked;
         linkText.SetText(linked ? "ACCOUNT LINKED" : "LINK YOUR ACCOUNT");
         usernameText.SetText(linked ? "Signed in as " + username : "");
+        logoutButton.SetActive(linked);
+        confirming = false;
+        logoutText.SetText("LOG OUT");
+    }
+
+    // Log Out button: On Click → SettingsMenu.LogOut
+    // Uploads the progress, forgets the account on this phone and starts a new guest. The account's save stays in the cloud.
+    public async void LogOut()
+    {
+        if (busy) return;
+        if (!confirming)
+        {
+            confirming = true;
+            logoutText.SetText("SURE?");
+            return;
+        }
+
+        busy = true;
+        usernameText.SetText("Saving your progress...");
+        await Services.Save.PushAsync();
+        if (Services.Save.HasUnsavedChanges)
+        {
+            usernameText.SetText("Connect to the internet to save your progress before logging out.");
+            busy = false;
+            confirming = false;
+            logoutText.SetText("LOG OUT");
+            return;
+        }
+
+        // clearCredentials: true forgets the account, so the next sign-in creates a new guest player
+        AuthenticationService.Instance.SignOut(true);
+        try
+        {
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+        catch (RequestFailedException e)
+        {
+            GameLog.LogWarning("[Account] Guest sign-in after log out failed: " + e.Message);
+        }
+        await Services.Save.LoadForSwitchedAccountAsync();   // the new guest has no cloud save: start clean
+        AudioListener.pause = !Services.Settings.SoundOn;
+        busy = false;
+        SceneManager.LoadScene("Home");                      // reopen Home with the guest's coins and bats
     }
 }
