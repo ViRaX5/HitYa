@@ -8,6 +8,11 @@ public class ScreenFlow : MonoBehaviour
 
     public void Play()                     // Play button → On Click () → ScreenFlow.Play
     {
+        SceneManager.LoadScene("Map");
+    }
+
+    public void PlayValley()               // Valley planet on Map
+    {
         if (loadingLevel) return;
         loadingLevel = true;
         SceneManager.LoadScene("Loading");
@@ -24,4 +29,4 @@ public class ScreenFlow : MonoBehaviour
     }
 }
 
-// Both scenes must be in File → Build Profiles → Scene List. The first one opens on the phone.
+// Scenes must be in File → Build Profiles → Scene List.

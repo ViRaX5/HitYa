@@ -1,3 +1,15 @@
+## 08-12-2026 - Save progress offline and upload it on reconnect
+Options: Require a cloud connection at startup / save progress on-device and upload it in the background
+Chose: Keep PlayerPrefs as the gameplay save and upload coins, owned bats, and the equipped bat to Unity Cloud Save under the installation's anonymous player account. Pending uploads survive restarts so players can keep earning and spending coins offline.\
+AI: Implemented the pending flag, snapshot upload, and retry through the existing Bootstrap flow.\
+Who: Valeri requested offline play and sync. Codex implemented it.
+
+## 08-12-2026 - Enter Valley from the planet map
+Options: Open gameplay from Home / select Valley on Map before loading gameplay
+Chose: Open Map from Home and start Level through the existing animated Loading scene when Valley is selected. This makes the map the entry point for choosing a planet.\
+AI: Wasn't used.\
+Who: Valeri requested the flow. Codex implemented it.
+
 ## 04-12-2026 - Use a portrait Map with an upward route
 Options: Show all planets together / use a scrollable portrait route
 Chose: Use the shared UIRoot canvas and safe area. Open at Valley at the bottom, with Sport Park, Park, and Ice above it in order. Alternate the planets left and right, with each name centered below its planet in matching uppercase type. Use tighter spacing so roughly two planets fit on screen. Navigate by swiping and show the planet names and Start planet marker.\

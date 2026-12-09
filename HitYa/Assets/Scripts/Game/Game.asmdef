@@ -6,7 +6,10 @@
         "Unity.TextMeshPro",
         "Unity.InputSystem",
         "UnityEngine.UI",
-        "Unity.Splines"
+        "Unity.Splines",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.CloudSave"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
