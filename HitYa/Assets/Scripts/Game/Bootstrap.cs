@@ -21,15 +21,18 @@ public class Bootstrap : MonoBehaviour
         Debug.unityLogger.logEnabled = Debug.isDebugBuild;
 
         ConfigureFrameRate();    // Start by checking phone specs, 30 fps for old, 60 fps for new, then monitor if 60 to make sure hardware can handle it, and revert to 30 if it cant
+    }
 
-        // Start every service here, in order (next follow-along)
+    async void Start()
+    {
+        string environment = Debug.isDebugBuild ? "development" : "production";
+        bool online = await BackendInit.InitializeAsync(environment);
+        //Services.Save = new CloudSaveServices(online);
+        //await Services.Save.LoadAsync();
         Services.Save = new PlayerPrefsSaveService();
         Services.Settings = new SettingsService(Services.Save);
         GameSystems.Coins = new CoinService(Services.Save);
-
         AudioListener.pause = !Services.Settings.SoundOn;    // apply the saved sound setting on start
-
-        // Bootstrap.cs: a field, and one line right after Save
         Services.Config = new ScriptableObjectConfigService(economy);   // 2 · config
 
         GameLog.Log("Bootstrap: services ready");

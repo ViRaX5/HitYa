@@ -1,4 +1,5 @@
 // PlayerPrefsSaveService.cs: today's "how", saved on the phone
+using System.Threading.Tasks;
 using UnityEngine;
 public class PlayerPrefsSaveService : ISaveService
 {
@@ -14,6 +15,16 @@ public class PlayerPrefsSaveService : ISaveService
         PlayerPrefs.SetInt(firstKey, firstValue);
         PlayerPrefs.SetInt(secondKey, secondValue);
         PlayerPrefs.Save();
+    }
+
+    public Task LoadAsync()
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task PushAsync()
+    {
+        return Task.CompletedTask;
     }
 }
 
