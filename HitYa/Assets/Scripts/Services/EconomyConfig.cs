@@ -20,6 +20,13 @@ public class EconomyConfig : ScriptableObject
     [Header("Bats")]
     public int[] batPowerBonusPercent = { 0, 5, 10, 25, 15, 20 };   // hit power bonus by bat id: Classic Wood, Steel Bat, Neon Zap, Golden Slugger, Candy Cane, Flame Bat
 
+    [Header("Daily Deal")]
+    public int dailyDealBatId = 3;
+    [Range(0, 99)] public int dailyDealDiscountPercent = 50;
+
+    [Header("Availability")]
+    public int[] enabledBatIds = { 0, 1, 2, 3, 4, 5 };
+
 
     // Price of the next upgrade: base × growth, once per level bought. Same as the sheet.
     // Rounds .5 and above up and below .5 down (Mathf.RoundToInt would round .5 to the even number).

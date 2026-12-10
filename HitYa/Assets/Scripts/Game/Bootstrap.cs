@@ -27,6 +27,10 @@ public class Bootstrap : MonoBehaviour
     {
         string environment = Debug.isDebugBuild ? "development" : "production";
         await BackendInit.InitializeAsync(environment);
+        var configService = new OurRemoteConfigService(economy, environment);
+        await configService.FetchAsync();
+        Services.Config = configService;
+
         var saveService = new OurCloudSaveService(environment);
         await saveService.LoadAsync();
         Services.Save = saveService;
@@ -35,7 +39,6 @@ public class Bootstrap : MonoBehaviour
         Services.Settings = new SettingsService(Services.Save);
         GameSystems.Coins = new CoinService(Services.Save);
         AudioListener.pause = !Services.Settings.SoundOn;    // apply the saved sound setting on start
-        Services.Config = new ScriptableObjectConfigService(economy);   // 2 · config
 
         GameLog.Log("Bootstrap: services ready");
         SceneManager.LoadScene("Home");      // only now: the first screen

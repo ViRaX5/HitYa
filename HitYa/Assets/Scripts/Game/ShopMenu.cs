@@ -21,6 +21,17 @@ public class ShopMenu : MonoBehaviour
     [SerializeField] Image[] priceIcons;
     [SerializeField] TMP_Text[] priceLabels;
 
+    [Header("Remote Config UI")]
+    [SerializeField] GameObject dealBanner;
+    [SerializeField] TMP_Text dealBatNameLabel;
+    [SerializeField] TMP_Text dealBonusLabel;
+    [SerializeField] TMP_Text dealDiscountLabel;
+    [SerializeField] RawImage dealBatIcon;
+    [SerializeField] RawImage[] batCardIcons;      // size 6: each card's "Bat Art" RawImage (IDs 0..5)
+    [SerializeField] GameObject[] batCards;        // size 6: each card's root GameObject (IDs 0..5)
+    [SerializeField] RectTransform dealCardBadge;  // the red "-50%" badge root on Golden Slugger
+    [SerializeField] TMP_Text dealCardBadgeLabel;  // the TMP_Text inside that red badge
+
     private int selectedBat;
     private Vector2[] priceLabelPositions;
     private static readonly Color32[] rarityColors =
@@ -49,10 +60,16 @@ public class ShopMenu : MonoBehaviour
 
     public void SelectBat(int bat)
     {
-        if (bat < 0 || bat >= BatCatalog.Count) return;
+        if (bat < 0 || bat >= BatCatalog.Count || !BatCatalog.IsVisibleInShop(bat)) return;
 
         selectedBat = bat;
         Show();
+    }
+
+    public void SelectDailyDealBat()
+    {
+        int dealBat = BatCatalog.DailyDealBat;
+        if (dealBat >= 0) SelectBat(dealBat);
     }
 
     public void UseSelectedBat()
@@ -63,7 +80,8 @@ public class ShopMenu : MonoBehaviour
         {
             Services.Save.SetInt(BatCatalog.EquippedKey, selectedBat);
         }
-        else if (Services.Coins != null && Services.Coins.TryPurchase(BatCatalog.Price(selectedBat), BatCatalog.OwnershipKey(selectedBat)))
+        else if (BatCatalog.IsEnabled(selectedBat) && Services.Coins != null &&
+            Services.Coins.TryPurchase(BatCatalog.Price(selectedBat), BatCatalog.OwnershipKey(selectedBat)))
         {
             _ = Services.Save.PushAsync();
         }
@@ -73,6 +91,9 @@ public class ShopMenu : MonoBehaviour
 
     void Show()
     {
+        if (selectedBat < 0 || selectedBat >= BatCatalog.Count || !BatCatalog.IsVisibleInShop(selectedBat))
+            selectedBat = BatCatalog.ClassicWood;
+
         ICoinService coins = Services.Coins;
         int balance = coins?.Balance ?? 0;
         int equipped = BatCatalog.Equipped;
@@ -80,14 +101,55 @@ public class ShopMenu : MonoBehaviour
         selectedRarityLabel.text = BatCatalog.Rarity(selectedBat).ToString().ToUpperInvariant() + " BAT";
         batNameLabel.text = BatCatalog.Name(selectedBat);
         descriptionLabel.text = BatCatalog.Description(selectedBat);
-        int dealPrice = BatCatalog.Price(BatCatalog.GoldenSlugger);
-        dealOriginalPriceLabel.text = dealPrice > 0
-            ? "<s>" + BatCatalog.RegularPrice(BatCatalog.GoldenSlugger).ToString("N0") + "</s>"
-            : "";
-        dealPriceLabel.text = dealPrice > 0 ? dealPrice.ToString("N0") : "-";
+
+        int dealBat = BatCatalog.DailyDealBat;
+        int dealPrice = dealBat >= 0 ? BatCatalog.Price(dealBat) : 0;
+        bool showDeal = dealBat >= 0 && dealPrice > 0;
+
+        if (dealBanner != null)
+            dealBanner.SetActive(showDeal);
+        if (dealOriginalPriceLabel != null)
+            dealOriginalPriceLabel.text = showDeal
+                ? "<s>" + BatCatalog.RegularPrice(dealBat).ToString("N0") + "</s>"
+                : "";
+        if (dealPriceLabel != null)
+            dealPriceLabel.text = showDeal ? dealPrice.ToString("N0") : "-";
+        if (dealBatNameLabel != null)
+            dealBatNameLabel.text = showDeal ? BatCatalog.Name(dealBat) : "";
+        if (dealBonusLabel != null)
+            dealBonusLabel.text = showDeal ? BatCatalog.Description(dealBat) : "";
+        if (dealDiscountLabel != null)
+            dealDiscountLabel.text = showDeal ? $"{BatCatalog.DailyDealDiscountPercent}% OFF" : "";
+
+        if (dealBatIcon != null && showDeal && batCardIcons != null &&
+            dealBat < batCardIcons.Length && batCardIcons[dealBat] != null)
+        {
+            dealBatIcon.texture = batCardIcons[dealBat].texture;
+            dealBatIcon.uvRect = batCardIcons[dealBat].uvRect;
+        }
+
+        if (dealCardBadge != null)
+        {
+            bool showBadge = showDeal && batCards != null &&
+                             dealBat < batCards.Length && batCards[dealBat] != null &&
+                             BatCatalog.IsVisibleInShop(dealBat);
+            dealCardBadge.gameObject.SetActive(showBadge);
+
+            if (showBadge)
+            {
+                // worldPositionStays: false preserves the badge's exact corner anchors on the new card
+                dealCardBadge.SetParent(batCards[dealBat].transform, false);
+                dealCardBadge.SetAsLastSibling();
+                if (dealCardBadgeLabel != null)
+                    dealCardBadgeLabel.text = $"-{BatCatalog.DailyDealDiscountPercent}%";
+            }
+        }
 
         for (int bat = 0; bat < BatCatalog.Count; bat++)
         {
+            if (batCards != null && bat < batCards.Length && batCards[bat] != null)
+                batCards[bat].SetActive(BatCatalog.IsVisibleInShop(bat));
+
             bool owns = BatCatalog.Owns(bat);
             bool selected = bat == selectedBat;
             int batPrice = BatCatalog.Price(bat);
@@ -103,12 +165,13 @@ public class ShopMenu : MonoBehaviour
         }
 
         bool selectedIsOwned = BatCatalog.Owns(selectedBat);
+        bool selectedIsEnabled = BatCatalog.IsEnabled(selectedBat);
         int price = BatCatalog.Price(selectedBat);
         if (selectedBat == equipped)
             actionLabel.text = "EQUIPPED";
         else if (selectedIsOwned)
             actionLabel.text = "EQUIP";
-        else if (price <= 0 || coins == null)
+        else if (!selectedIsEnabled || price <= 0 || coins == null)
             actionLabel.text = "UNAVAILABLE";
         else if (balance < price)
             actionLabel.text = "NEED " + (price - balance).ToString("N0") + " COINS";
@@ -116,7 +179,7 @@ public class ShopMenu : MonoBehaviour
             actionLabel.text = "BUY " + price.ToString("N0");
 
         actionButton.interactable = Services.Save != null && selectedBat != equipped &&
-            (selectedIsOwned || (price > 0 && coins != null && balance >= price));
+            (selectedIsOwned || (selectedIsEnabled && price > 0 && coins != null && balance >= price));
         actionFace.color = actionButton.interactable ? new Color32(101, 203, 18, 255) : new Color32(164, 169, 188, 255);
     }
 }

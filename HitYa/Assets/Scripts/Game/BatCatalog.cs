@@ -28,13 +28,61 @@ public static class BatCatalog
     public static string OwnershipKey(int bat) => "shop.bat.owned." + bat;
     public static bool Owns(int bat) => bat == ClassicWood || Services.Save?.GetInt(OwnershipKey(bat)) == 1;
 
-    public static int Price(int bat)
+    public static bool IsEnabled(int bat)
+    {
+        if (bat < 0 || bat >= Count) return false;
+        if (bat == ClassicWood) return true;
+
+        int[] enabled = Services.Config?.Economy?.enabledBatIds;
+        if (enabled == null) return true;
+
+        return Array.IndexOf(enabled, bat) >= 0;
+    }
+
+    public static bool IsVisibleInShop(int bat) => IsEnabled(bat) || Owns(bat);
+
+    public static int DailyDealBat
+    {
+        get
+        {
+            EconomyConfig economy = Services.Config?.Economy;
+            if (economy == null || economy.dailyDealDiscountPercent <= 0) return -1;
+
+            int bat = economy.dailyDealBatId;
+            if (bat <= ClassicWood || bat >= Count || !IsEnabled(bat)) return -1;
+
+            return bat;
+        }
+    }
+
+    public static int DailyDealDiscountPercent
+    {
+        get
+        {
+            if (DailyDealBat < 0) return 0;
+
+            EconomyConfig economy = Services.Config?.Economy;
+            return economy != null ? Math.Min(99, Math.Max(0, economy.dailyDealDiscountPercent)) : 0;
+        }
+    }
+
+    public static int RegularPrice(int bat)
     {
         EconomyConfig economy = Services.Config?.Economy;
         int place = Array.IndexOf(priceOrder, bat);
         if (place < 0 || economy == null) return 0;
 
         return economy.UpgradeCost(place);
+    }
+
+    public static int Price(int bat)
+    {
+        int regular = RegularPrice(bat);
+        if (regular <= 0 || bat != DailyDealBat) return regular;
+
+        int discount = DailyDealDiscountPercent;
+        long discounted = ((long)regular * (100 - discount) + 50L) / 100L;
+        return Math.Max(1, (int)discounted);
     }
 
     // Hit power bonus in percent, from EconomyConfig (0 for the Classic Wood or if the config is missing).
@@ -45,7 +93,4 @@ public static class BatCatalog
 
         return bonuses[bat];
     }
-
-    // The half-price deal uses the catalog price as the amount paid.
-    public static long RegularPrice(int bat) => bat == GoldenSlugger ? 2L * Price(bat) : Price(bat);
 }

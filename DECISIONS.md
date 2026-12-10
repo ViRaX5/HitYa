@@ -1,4 +1,22 @@
-## 08-12-2026 - Save progress offline and upload it on reconnect
+## 10-12-2026 - Fetch economy, Daily Deal, and bat availability from Remote Config
+Options: Hardcode economy tuning and the Golden Slugger deal in code / mutate EconomyConfig.asset directly at runtime / clone EconomyConfig in memory and apply Unity Remote Config with a local cache
+Chose: Add OurRemoteConfigService (implementing IConfigService) fetched in Bootstrap right after sign-in, targeting the development environment in debug builds and production in release builds. Clone EconomyConfig in memory with ScriptableObject.Instantiate so the base asset stays untouched as the factory default and never pollutes Git. Cache the last successful fetch per environment in Application.persistentDataPath so offline launches still use recent values while fresh offline installs fall back to the ScriptableObject. Control metersPerCoin, upgradeBaseCost, upgradeGrowth, batPowerBonusPercent, dailyDealBatId, dailyDealDiscountPercent, and an enabledBatIds allowlist from the Dashboard. Using an allowlist (instead of a blocklist) keeps WIP or event bats hidden by default until enabled, while still keeping bats visible and equippable for players who already own them.\
+AI: I used Gemini to help design the Remote Config architecture, allowlist/deal logic, and ShopMenu RawImage/badge updates, Antigravity to apply the C# edits. I configured the Unity Dashboard keys, assembly references, and Shop.unity Inspector wiring, and verified online and offline flows in Play Mode.\
+Who: Amit
+
+## 10-12-2026 - Scrollable, responsive Shop bat grid
+Options: Keep manual fixed-position bat cards (leaving empty gaps when bats are hidden and clipping on narrow screens) / wrap Bat Catalog in a Scroll Rect with a responsive Grid Layout Group
+Chose: Wrap Bat Catalog inside a Bat Scroll View (Scroll Rect + Rect Mask 2D) with a Grid Layout Group, Content Size Fitter, and a ResponsiveGrid helper script. Inactive cards from Remote Config now reflow automatically with no empty gaps, extra bats scroll vertically when overflowing, and cell widths recalculate dynamically so all 3 columns fit on narrow phone aspect ratios without clipping.\
+AI: Gemini help me design the Scroll Rect hierarchy setup and wrote ResponsiveGrid.cs accourding to my specifications. I wired the UI layout in Shop.unity and verified reflow, scrolling, and narrow-screen scaling in the Device Simulator.\
+Who: Amit
+
+## 09-12-2026 - Signed local JSON save with Unity Cloud Save and account-switch protection
+Options: Keep PlayerPrefs with anonymous-only uploads / merge guest saves into signed-in accounts / use a signed local JSON file synced to Unity Cloud Save with per-player ownership checks
+Chose: Replace PlayerPrefs with OurCloudSaveService, storing progress in a SHA-256 signed local JSON file (with a .bak backup) synced to Unity Cloud Save under the signed-in playerId. Follow the standard Upgrade-vs-Switch model (registering keeps guest progress, signing into an existing account replaces it instead of merging, avoiding currency-farming exploits). Local files are only deleted after the cloud responds, and failed loads lock saves as foreign so an offline restart can never overwrite a cloud account.\
+AI: Gemini assisted with the refining the ideas into signed-file architecture, tamper/foreign-save locking, and delayed-delete fix.\
+Who: Amit (with Noam review on account-switch edge cases)
+
+## 08-12-2026 - Save progress offline and upload it on reconnect -- replaced by the one above
 Options: Require a cloud connection at startup / save progress on-device and upload it in the background
 Chose: Keep PlayerPrefs as the gameplay save and upload coins, owned bats, and the equipped bat to Unity Cloud Save under the installation's anonymous player account. Pending uploads survive restarts so players can keep earning and spending coins offline.\
 AI: Implemented the pending flag, snapshot upload, and retry through the existing Bootstrap flow.\
