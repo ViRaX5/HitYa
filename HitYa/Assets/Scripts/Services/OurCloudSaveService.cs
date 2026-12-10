@@ -125,6 +125,12 @@ public class OurCloudSaveService : ISaveService
             await LoadAsync();    // signed in again to the same player: the save on this phone is its own, so newer wins as usual
             return;
         }
+        if (string.IsNullOrEmpty(_data.playerId))
+        {
+            // A guest save made offline has no owner yet: mark it, so a push during the cloud load can't upload it to the account
+            _data.playerId = "previous player";
+            if (_hasLocalFile) SaveLocal(createBackup: false);
+        }
         try
         {
             var items = await CloudSaveService.Instance.Data.Player.LoadAsync(new HashSet<string> { _CloudKey });

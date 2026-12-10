@@ -17,7 +17,7 @@ There will be daily quests that grant you a limited time power-up/multiplier for
 And More (features and details that gives the game more depth). 🏏🚶‍♂️‍➡️
 
 ## Architecture
-The game starts in the Bootstrap scene (first in the Scene List). Bootstrap starts the services in order (Save, Settings, Coins) and only then opens Home. Home leads to Level. The Services assembly never references the Game assembly.
+The game starts in the Bootstrap scene (first in the Scene List). Bootstrap signs in to Unity Gaming Services, fetches Remote Config, loads the save (Cloud Save), creates Settings and Coins, and only then opens Home. Home leads to Map and Shop, and Map leads through Loading to Level. The Services assembly never references the Game assembly.
 
 # Recording and screenshots for Milestone 2:
 https://drive.google.com/drive/folders/1G64X6NFM81XLDe_l3rAP5Q_RN46nhx2G?usp=sharing
