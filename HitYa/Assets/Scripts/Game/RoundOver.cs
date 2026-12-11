@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Analytics;
 
 public class RoundOver : MonoBehaviour
 {
@@ -102,6 +103,9 @@ public class RoundOver : MonoBehaviour
             _ = Services.Save.PushAsync();
         }
 
+        Services.Analytics.LevelCompleted(1, true, 15);
+
+        
         return reward;
     }
 

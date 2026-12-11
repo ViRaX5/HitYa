@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UnityConsent;
 
 // The only script in the Bootstrap scene, the first scene in the Scene List.
 public class Bootstrap : MonoBehaviour
@@ -30,6 +31,9 @@ public class Bootstrap : MonoBehaviour
         var configService = new OurRemoteConfigService(economy, environment);
         await configService.FetchAsync();
         Services.Config = configService;
+
+        EndUserConsent.SetConsentState(new ConsentState{AnalyticsIntent = ConsentStatus.Granted}); //bad in real life and not legal in actual games, just for testing for now
+        Services.Analytics = new UgsAnalyticsService();
 
         var saveService = new OurCloudSaveService(environment);
         await saveService.LoadAsync();

@@ -5,5 +5,7 @@ public static class Services
     public static ISettingsService Settings { get; set; }
     public static IConfigService Config { get; set; }
     public static ICoinService Coins { get; set; }
+
+    public static IAnalyticsService Analytics { get; set; }
 }
 
