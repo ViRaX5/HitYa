@@ -5,6 +5,7 @@ public class SettingsService : ISettingsService
 {
     private const string SoundOnKey = "soundOn";
     private const string MusicVolumeKey = "musicVolume";
+    private const string HapticsOnKey = "hapticsOn";
     private readonly ISaveService save;
 
     public event Action MusicVolumeChanged;
@@ -34,5 +35,12 @@ public class SettingsService : ISettingsService
             save.SetInt(MusicVolumeKey, Mathf.Clamp(value, 0, 100));
             MusicVolumeChanged?.Invoke();
         }
+    }
+
+    // Saved as 1 (on) / 0 (off) because ISaveService only saves ints. Haptics are on by default.
+    public bool HapticsOn
+    {
+        get => save.GetInt(HapticsOnKey, 1) == 1;
+        set => save.SetInt(HapticsOnKey, value ? 1 : 0);
     }
 }

@@ -1,9 +1,51 @@
+## 14-12-2026 - Perfect Bounce angle and strength formula
+
+Options: Fixed bounce angle and strength hardcoded in code / random angle around 45° with flat + percentage-of-initial-power strength stored in EconomyConfig.\
+Chose: Pick the bounce angle randomly within 45° ± 15° so future Shop upgrades can narrow the spread closer to the optimal 45°. Calculate bounce strength as a flat base value plus a percentage of the initial launch power, with a playtest toggle to include or exclude the equipped bat's bonus. Store all base numbers in EconomyConfig and expose public properties on PerfectBounce so Shop upgrades can plug in cleanly.\
+AI: Antigravity helped structure the config and upgrade hooks, added the fields to EconomyConfig.cs, exposed raw vs bat-boosted initial speeds in Launcher.cs, and implemented the formula in PerfectBounce.cs. I defined the formula, reviewed the code, and tested it in Play Mode.\
+Who: Amit
+
+## 14-12-2026 - Perfect Bounce attempts per run
+
+Options: Unlimited perfect bounces per run / carry unused attempts over to later natural bounces / 1 bounce per run on the first landing only (upgradeable later).\
+Chose: Start with 1 bounce per run and consume the attempt on the first landing (even on a miss or spam block). Unlimited bounces with strength tied to initial power would allow infinite flight and coin farming, while keeping max bounces in EconomyConfig (and a serialized consumeAttemptOnMiss toggle) makes it easy to expand with upgrades or revisit later.\
+AI: Antigravity implemented the attempt counter and EconomyConfig max-count hook in PerfectBounce.cs. I chose the 1-bounce first-landing rule and tested it in Play Mode.\
+Who: Amit
+
+## 14-12-2026 - Perfect Bounce rapid-tap anti-spam guard zone
+
+Options: No anti-spam protection / lock out the bounce if the player taps anywhere early during flight / monitor only rapid tapping starting shortly before the timing window opens.\ 
+Chose: Watch for rapid non-UI taps only in a guard zone starting 0.1s before the bounce window opens through the end of the window (blocking/cancelling the bounce if multiple rapid taps occur). Blocking any early mid-flight tap would clash with future mid-flight interactive objects, while ignoring UI clicks keeps the Pause button from accidentally triggering a spam lockout.\
+AI: Antigravity helped refine the edge cases (cancelling a buffered mid-air bounce on mashing and ignoring UI/touch pointers via EventSystem) and implemented the check in PerfectBounce.cs. I defined the anti-spam timing behavior and tested it in Play Mode.\
+Who: Amit
+
+## 14-12-2026 - Perfect Bounce timing window calculation
+
+Options: Trigger by fixed height above ground / trigger only before touching the ground / 250ms time-to-impact window spanning both pre-landing and post-landing.\ 
+Chose: Calculate exact time-to-impact from collider height, downward velocity, and gravity so the player gets a consistent 250ms reaction window (150ms before touching the ground + 100ms post-landing grace) regardless of fall height or speed. A fixed-height trigger would shrink to only a few frames on fast high-altitude falls.\
+AI: Antigravity implemented the pre- and post-landing window state machine in PerfectBounce.cs. I chose the 250ms combined window and tested the timing feel in Play Mode.\
+Who: Amit
+
+## 14-12-2026 - Perfect Bounce launch timing on tap
+
+Options: Always bounce immediately mid-air on tap / buffer mid-air taps until ground contact and fire post-landing taps immediately.\ 
+Chose: If the player taps cleanly while still in the air during the pre-landing window, buffer the bounce and launch the stickman the instant he touches Ground so it looks and feels like a real ground bounce. If the stickman has already touched the ground and the player taps during the post-landing grace window, launch immediately.
+AI: Antigravity implemented the mid-air buffer, OnCollisionEnter2D ground-contact trigger, and immediate post-landing trigger in PerfectBounce.cs and wired the Ground reference in Level.unity. I chose the bounce timing behavior and tested both cases in Play Mode.\
+Who: Amit
+
+## 14-12-2026 - Perfect Bounce visual cue and Android haptics
+
+Options: Simple sprite color tint + Unity's default Handheld.Vibrate / unlit glow ring behind the stickman + temporary scale pop + short Android VibrationEffect gated by a HapticsOn setting.\ 
+Chose: Use a bright unlit glow ring behind the stickman plus a temporary scale pop (easily disabled by setting scale pop to 1) because the flying stickman sprite is pure black line art where normal color tinting was barely noticeable. Pair it with a crisp 25ms Android VibrationEffect.createOneShot haptic pulse instead of Handheld.Vibrate's long buzz, gated by a new HapticsOn flag in ISettingsService so a Settings toggle can be wired later.\
+AI: Antigravity diagnosed why color tinting failed on black line art, implemented the procedural unlit glow ring, scale pop, Android haptic pulse, and HapticsOn setting in SettingsService/PerfectBounce. I tested the contrast in Play Mode and approved the visual direction.\
+Who: Amit
+
 ## 10-12-2026 - Conflict rule: cloud save vs the save on the phone
 
-Options: Cloud always wins / the phone always wins / the newer save wins / merge the two saves value by value
+Options: Cloud always wins / the phone always wins / the newer save wins / merge the two saves value by value.\
 Chose: The newer save wins. Every save on the phone gets savedAtUtc (the phone's clock) when it changes. At start, OurCloudSaveService.LoadAsync compares it with the cloud save: if the cloud save is newer or the same age, it replaces the save on the phone; if the save on the phone is newer, it is kept, marked dirty and uploaded. The whole save is replaced, nothing is merged, so coins can't be counted twice. A save that belongs to another player is never compared: it is discarded once the cloud answers. After signing in to another account, the account's cloud save always replaces the save on the phone. The rule depends on the phone's clock, so a phone with a wrong clock can pick the wrong side. This replaces the 08-12 offline save entry.\
 AI: Claude reviewed the code paths and recommended this entry from the code.\
-Who: Amit wrote the rule in OurCloudSaveService
+Who: Amit
 
 ## 10-12-2026 - Fetch economy, Daily Deal, and bat availability from Remote Config
 

@@ -27,8 +27,14 @@ public class EconomyConfig : ScriptableObject
     [Header("Availability")]
     public int[] enabledBatIds = { 0, 1, 2, 3, 4, 5 };
 
+    [Header("Perfect Bounce")]
+    public int perfectBounceMaxCount = 1;
+    public float perfectBounceAngleSpread = 15f;
+    public float perfectBounceFlatPower = 15f;
+    public float perfectBounceInitialPowerPercent = 60f;
 
-    // Price of the next upgrade: base × growth, once per level bought. Same as the sheet.
+
+    // Price of the next upgrade: base Ã— growth, once per level bought. Same as the sheet.
     // Rounds .5 and above up and below .5 down (Mathf.RoundToInt would round .5 to the even number).
     public int UpgradeCost(int level) =>
         Mathf.FloorToInt(upgradeBaseCost * Mathf.Pow(upgradeGrowth, level) + 0.5f);
