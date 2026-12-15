@@ -26,6 +26,9 @@ public class Launcher : MonoBehaviour
     public float PowerMultiplier => powerMultiplier;
     public float InitialLaunchSpeedRaw { get; private set; }
     public float InitialLaunchSpeedWithBat { get; private set; }
+    public int LaunchAngleDegrees { get; private set; }
+    public int LaunchPower { get; private set; }
+    public int FlightDurationSec => Mathf.RoundToInt(flightTimer);
     public event Action OnLaunched;
     public event Action<int> OnLanded;
 
@@ -68,6 +71,8 @@ public class Launcher : MonoBehaviour
 
         InitialLaunchSpeedRaw = rawSpeed;
         InitialLaunchSpeedWithBat = speed;
+        LaunchAngleDegrees = Mathf.RoundToInt((float)angleDegrees);
+        LaunchPower = Mathf.RoundToInt((float)power);
 
         rb.linearVelocity = new Vector2(
             Mathf.Cos(radians) * speed,

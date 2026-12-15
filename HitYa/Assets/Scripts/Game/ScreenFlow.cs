@@ -4,6 +4,12 @@ using UnityEngine.SceneManagement;
 // Put it on an empty GameObject in each scene, e.g. one called "ScreenFlow".
 public class ScreenFlow : MonoBehaviour
 {
+    // Shared navigation context read by Level and Shop analytics events.
+    // Update CurrentLevelIndex when adding more maps/planets on the Map screen.
+    public static int CurrentLevelIndex { get; set; } = 1;
+    // Update LastShopSource if additional screens (e.g., RoundOver) add a Shop button.
+    public static string LastShopSource { get; set; } = "home";
+
     private bool loadingLevel;
 
     public void Play()                     // Play button → On Click () → ScreenFlow.Play
@@ -15,6 +21,7 @@ public class ScreenFlow : MonoBehaviour
     {
         if (loadingLevel) return;
         loadingLevel = true;
+        CurrentLevelIndex = 1;
         SceneManager.LoadScene("Loading");
     }
 
@@ -25,6 +32,7 @@ public class ScreenFlow : MonoBehaviour
 
     public void Shop()                     // Shop button on Home
     {
+        LastShopSource = "home";
         SceneManager.LoadScene("Shop");
     }
 }

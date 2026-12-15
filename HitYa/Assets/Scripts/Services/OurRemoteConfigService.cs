@@ -23,6 +23,8 @@ public class OurRemoteConfigService : IConfigService
     private readonly string _cachePath;
 
     public EconomyConfig Economy { get; }
+    public string LastAssignmentId { get; private set; } = string.Empty;
+    public bool LastFetchSucceeded { get; private set; }
 
     public OurRemoteConfigService(EconomyConfig defaults, string environment)
     {
@@ -53,6 +55,8 @@ public class OurRemoteConfigService : IConfigService
 
     public async Task FetchAsync()
     {
+        LastFetchSucceeded = false;
+        LastAssignmentId = string.Empty;
         LoadLocalCache();
 
         if (!BackendInit.IsOnline ||
@@ -73,8 +77,10 @@ public class OurRemoteConfigService : IConfigService
             }
 
             ApplyRemoteConfig(RemoteConfigService.Instance.appConfig);
+            LastAssignmentId = RemoteConfigService.Instance.appConfig.assignmentId ?? string.Empty;
+            LastFetchSucceeded = true;
             SaveLocalCache();
-            GameLog.LogDev($"[RemoteConfig] Fetched and applied remote config ({_environment}).");
+            GameLog.LogDev($"[RemoteConfig] Fetched and applied remote config ({_environment}, assignmentId={LastAssignmentId}).");
         }
         catch (Exception e)
         {
