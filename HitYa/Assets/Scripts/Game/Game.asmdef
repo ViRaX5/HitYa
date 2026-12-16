@@ -9,8 +9,7 @@
         "Unity.Splines",
         "Unity.Services.Core",
         "Unity.Services.Authentication",
-        "Unity.Services.CloudSave",
-        "Unity.Services.Analytics"
+        "Unity.Services.CloudSave"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
