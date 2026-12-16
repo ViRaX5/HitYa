@@ -17,6 +17,13 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private float lookAheadFactor = 0.08f; // How far ahead to shift based on X speed
     [SerializeField] private float maxLookAhead = 2.5f;     // Cap so the stickman stays on screen
 
+    [Header("Landing")]
+    [SerializeField] private Collider2D landingGround;
+    [SerializeField] private float landingZoom = 3.5f;
+    [SerializeField] private float landingApproachHeight = 5f;
+
+    private const float LandingContactHeight = 1.25f;
+
     private float yVelocity = 0f;
     private float currentLookAhead = 0f;
     private float lookAheadVelocity = 0f;
@@ -41,20 +48,34 @@ public class CameraFollow : MonoBehaviour
     {
         if (target == null) return;
 
-        // 1. Lock X directly to the target + smooth look-ahead
+        float desiredY = Mathf.Max(target.position.y + offset.y, minY);
+        float landingBlend = 0f;
+        if (landingGround != null)
+        {
+            var groundBounds = landingGround.bounds;
+            if (target.position.x >= groundBounds.min.x && target.position.x <= groundBounds.max.x)
+            {
+                // Pull in toward the ground as the stickman enters the landing area.
+                float groundY = groundBounds.max.y;
+                float heightAboveGround = target.position.y - groundY;
+                landingBlend = Mathf.InverseLerp(landingApproachHeight, LandingContactHeight, heightAboveGround);
+                landingBlend = Mathf.SmoothStep(0f, 1f, landingBlend);
+                desiredY = Mathf.Lerp(desiredY, groundY + landingZoom * 0.6f, landingBlend);
+            }
+        }
+
+        // Lock X to the target with less look-ahead for the landing close-up.
         float speedX = targetRb != null ? targetRb.linearVelocity.x : 0f;
         float desiredLookAhead = Mathf.Clamp(speedX * lookAheadFactor, 0f, maxLookAhead);
         currentLookAhead = Mathf.SmoothDamp(currentLookAhead, desiredLookAhead, ref lookAheadVelocity, 0.2f);
 
-        float targetX = target.position.x + offset.x + currentLookAhead;
+        float targetX = target.position.x + offset.x + currentLookAhead * (1f - landingBlend);
 
-        // 2. Keep Y smooth (still clamped above minY)
-        float desiredY = Mathf.Max(target.position.y + offset.y, minY);
         float targetY = Mathf.SmoothDamp(transform.position.y, desiredY, ref yVelocity, smoothTime);
 
         transform.position = new Vector3(targetX, targetY, transform.position.z);
 
-        // 3. Dynamic zoom (keep your existing zoom code here)
+        // Blend the flight zoom into a close-up at ground level.
         if (cam != null)
         {
             float heightAboveStart = Mathf.Max(0f, target.position.y - startY);
@@ -64,6 +85,7 @@ public class CameraFollow : MonoBehaviour
                 baseZoom,
                 maxZoom
             );
+            targetZoom = Mathf.Lerp(targetZoom, landingZoom, landingBlend);
             cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, targetZoom, ref zoomVelocity, zoomSmoothTime);
         }
     }
