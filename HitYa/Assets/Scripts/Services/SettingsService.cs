@@ -6,6 +6,7 @@ public class SettingsService : ISettingsService
     private const string SoundOnKey = "soundOn";
     private const string MusicVolumeKey = "musicVolume";
     private const string HapticsOnKey = "hapticsOn";
+    private const string AnalyticsConsentKey = "analyticsConsent";
     private readonly ISaveService save;
 
     public event Action MusicVolumeChanged;
@@ -42,5 +43,12 @@ public class SettingsService : ISettingsService
     {
         get => save.GetInt(HapticsOnKey, 1) == 1;
         set => save.SetInt(HapticsOnKey, value ? 1 : 0);
+    }
+
+    // Saved as 1 (on) / 0 (off). On by default; Bootstrap and the Share Data toggle apply it to the consent state.
+    public bool AnalyticsConsent
+    {
+        get => save.GetInt(AnalyticsConsentKey, 1) == 1;
+        set => save.SetInt(AnalyticsConsentKey, value ? 1 : 0);
     }
 }

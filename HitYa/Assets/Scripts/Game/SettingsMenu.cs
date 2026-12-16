@@ -16,6 +16,10 @@ public class SettingsMenu : MonoBehaviour
     [SerializeField] TextMeshProUGUI usernameText;   // "Signed in as ..." under the button, empty until linked
     [SerializeField] GameObject logoutButton;        // Log Out, shown only when the account is linked
     [SerializeField] TextMeshProUGUI logoutText;     // the label of the Log Out button
+    [SerializeField] Toggle hapticsToggle;           // the Haptics toggle
+    [SerializeField] TextMeshProUGUI hapticsText;    // ON / OFF on the Haptics toggle
+    [SerializeField] Toggle consentToggle;           // the Share Data toggle
+    [SerializeField] TextMeshProUGUI consentText;    // ON / OFF on the Share Data toggle
 
     private bool confirming;                 // the first tap on Log Out asks "SURE?", the second logs out
     private bool busy;                       // ignores taps while logging out
@@ -23,6 +27,7 @@ public class SettingsMenu : MonoBehaviour
     public void Open()                       // Gear button: On Click → SettingsMenu.Open
     {
         RefreshAccount();
+        RefreshToggles();
         panel.SetActive(true);
     }
 
@@ -85,14 +90,30 @@ public class SettingsMenu : MonoBehaviour
         SceneManager.LoadScene("Home");                      // reopen Home with the guest's coins and bats
     }
 
-    public void ConsentButton()
+    // Show the saved Haptics and Share Data settings without triggering the change events
+    private void RefreshToggles()
+    {
+        hapticsToggle.SetIsOnWithoutNotify(Services.Settings.HapticsOn);
+        hapticsText.SetText(Services.Settings.HapticsOn ? "ON" : "OFF");
+        consentToggle.SetIsOnWithoutNotify(Services.Settings.AnalyticsConsent);
+        consentText.SetText(Services.Settings.AnalyticsConsent ? "ON" : "OFF");
+    }
+
+    public void SetHaptics(bool isOn)        // Haptics toggle: On Value Changed (Boolean) → SettingsMenu.SetHaptics (Dynamic bool)
+    {
+        Services.Settings.HapticsOn = isOn;
+        RefreshToggles();
+    }
+
+    public void ConsentButton(bool granting) // Share Data toggle: On Value Changed (Boolean) → SettingsMenu.ConsentButton (Dynamic bool)
     {
         ConsentState s = EndUserConsent.GetConsentState();
-        bool granting = s.AnalyticsIntent != ConsentStatus.Granted;
         s.AnalyticsIntent = granting ? ConsentStatus.Granted : ConsentStatus.Denied;
 
         // Apply the new consent state first (deny before requesting deletion, per GDPR / Slide 20).
         EndUserConsent.SetConsentState(s);
+        Services.Settings.AnalyticsConsent = granting;   // saved, so Bootstrap uses it on the next launch
+        RefreshToggles();
 
         if (!granting)
         {
