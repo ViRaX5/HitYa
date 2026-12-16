@@ -12,7 +12,7 @@ All event names use `snake_case` in the past tense. Parameter names and types be
 | `config_assigned` | In `Bootstrap`, right after Remote Config finishes fetching | `assignment_id` (`String`), `meters_per_coin` (`Integer`) | Which Remote Config / Game Override group and coin rate did this player receive? |
 | `level_started` | When the `Level` scene opens | `level_index` (`Integer`), `bat_id` (`Integer`), `bat_name` (`String`), `coins_balance` (`Integer`) | How many runs do players start per map, and which bat are they bringing in? |
 | `level_ended` | Once in `RoundOver`, when the stickman stops and distance coins are awarded | `level_index` (`Integer`), `distance_m` (`Integer`), `coins_earned` (`Integer`), `launch_angle` (`Integer`), `launch_power` (`Integer`), `perfect_bounces` (`Integer`), `max_bounces` (`Integer`), `duration_sec` (`Integer`), `stars` (`Integer`, currently `0`), `next_map_unlocked` (`Boolean`, currently `false`) | How far do players fly, how many coins and perfect bounces (out of their available bounce count) do they earn, and how long does a run take? |
-| `perfect_bounce_resolved` | In `PerfectBounce`, once per landing attempt when the bounce resolves (only fires when `max_bounces > 0`) | `level_index` (`Integer`), `bounce_number` (`Integer`, 1-indexed attempt in the run), `result` (`String`: `"hit"`, `"missed"`, `"spam_blocked"`), `distance_m` (`Integer`) | Is the perfect-bounce timing window balanced across consecutive bounces, or are players missing / triggering anti-spam on specific attempts? |
+| `perfect_bounce_resolved` | In `PerfectBounce`, once per landing attempt when the bounce resolves (only fires when `max_bounces > 0`) | `level_index` (`Integer`), `bounce_number` (`Integer`, 1-indexed attempt in the run), `result_str` (`String`: `"hit"`, `"missed"`, `"spam_blocked"`), `distance_m` (`Integer`) | Is the perfect-bounce timing window balanced across consecutive bounces, or are players missing / triggering anti-spam on specific attempts? |
 | `run_exited_early` | In `PauseMenu`, when the player leaves a run via Retry or Home before landing | `level_index` (`Integer`), `exit_action` (`String`: `"retry"`, `"home"`), `distance_m` (`Integer`) | Are players abandoning or restarting runs early (for example, after a weak hit)? |
 | `shop_opened` | When the `Shop` scene opens | `source` (`String`, e.g. `"home"`), `coins_balance` (`Integer`), `gems_balance` (`Integer`, currently `0`), `owned_bats_count` (`Integer`), `equipped_bat_id` (`Integer`) | Where do players enter the shop from, and how much currency/progress do they have when they arrive? |
 | `daily_deal_clicked` | In `ShopMenu`, when the player taps the Remote Config Daily Deal banner | `bat_id` (`Integer`), `discount_pct` (`Integer`), `can_afford` (`Boolean`) | Does the Daily Deal banner draw attention, and can players afford the discounted bat? |
@@ -62,7 +62,7 @@ Parameters in Unity Analytics are shared across events within an environment, so
 | `stars` | `Integer` | `level_ended` |
 | `next_map_unlocked` | `Boolean` | `level_ended` |
 | `bounce_number` | `Integer` | `perfect_bounce_resolved` |
-| `result` | `String` | `perfect_bounce_resolved` |
+| `result_str` | `String` | `perfect_bounce_resolved` |
 | `exit_action` | `String` | `run_exited_early` |
 | `source` | `String` | `shop_opened` |
 | `gems_balance` | `Integer` | `shop_opened` |

@@ -193,7 +193,7 @@ public class UgsAnalyticsService : IAnalyticsService
         public PerfectBounceResolvedEvent() : base("perfect_bounce_resolved") { }
         public int LevelIndex { set { SetParameter("level_index", value); } }
         public int BounceNumber { set { SetParameter("bounce_number", value); } }
-        public string Result { set { SetParameter("result", value); } }
+        public string Result { set { SetParameter("result_str", value); } }
         public int DistanceM { set { SetParameter("distance_m", value); } }
     }
 
