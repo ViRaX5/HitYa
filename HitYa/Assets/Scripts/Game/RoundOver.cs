@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
-using UnityEngine.Analytics;
 
 public class RoundOver : MonoBehaviour
 {
@@ -103,7 +102,29 @@ public class RoundOver : MonoBehaviour
             _ = Services.Save.PushAsync();
         }
 
-        Services.Analytics.LevelCompleted(1, true, 15);
+        int launchAngle = stickmanLauncher != null ? stickmanLauncher.LaunchAngleDegrees : 0;
+        int launchPower = stickmanLauncher != null ? stickmanLauncher.LaunchPower : 0;
+        int durationSec = stickmanLauncher != null ? stickmanLauncher.FlightDurationSec : 0;
+        PerfectBounce perfectBounce = stickmanLauncher != null ? stickmanLauncher.GetComponent<PerfectBounce>() : null;
+        int perfectBounces = perfectBounce != null ? perfectBounce.SuccessfulBounces : 0;
+        int maxBounces = perfectBounce != null ? perfectBounce.MaxBounces : 0;
+
+        // TODO: Replace hardcoded 0 when post-completion star collection (0-3) is implemented.
+        int stars = 0;
+        // TODO: Replace hardcoded false when distance-based map unlocking is implemented.
+        bool nextMapUnlocked = false;
+
+        Services.Analytics?.LevelEnded(
+            ScreenFlow.CurrentLevelIndex,
+            finalDistance,
+            reward,
+            launchAngle,
+            launchPower,
+            perfectBounces,
+            maxBounces,
+            durationSec,
+            stars,
+            nextMapUnlocked);
 
         
         return reward;

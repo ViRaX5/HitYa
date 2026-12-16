@@ -35,6 +35,11 @@ public class Bootstrap : MonoBehaviour
         EndUserConsent.SetConsentState(new ConsentState{AnalyticsIntent = ConsentStatus.Granted}); //bad in real life and not legal in actual games, just for testing for now
         Services.Analytics = new UgsAnalyticsService();
 
+        if (configService.LastFetchSucceeded)
+        {
+            Services.Analytics.ConfigAssigned(configService.LastAssignmentId, configService.Economy.metersPerCoin);
+        }
+
         var saveService = new OurCloudSaveService(environment);
         await saveService.LoadAsync();
         Services.Save = saveService;

@@ -67,6 +67,7 @@ public class PerfectBounce : MonoBehaviour
     private float? initialPowerPercentOverride;
 
     private int attemptsRemaining;
+    private int bounceAttemptCount;
     private float lastLaunchOrBounceTime;
     private int launchFrame = -1;
 
@@ -134,6 +135,7 @@ public class PerfectBounce : MonoBehaviour
     }
 
     public int AttemptsRemaining => attemptsRemaining;
+    public int SuccessfulBounces { get; private set; }
 
     void Awake()
     {
@@ -228,6 +230,8 @@ public class PerfectBounce : MonoBehaviour
         }
 
         attemptsRemaining = MaxBounces;
+        bounceAttemptCount = 0;
+        SuccessfulBounces = 0;
         lastLaunchOrBounceTime = Time.time;
         launchFrame = Time.frameCount;
         ResetLandingState();
@@ -351,6 +355,11 @@ public class PerfectBounce : MonoBehaviour
 
     private void FinishLandingWithoutBounce()
     {
+        bounceAttemptCount++;
+        string outcome = isBlockedBySpam ? "spam_blocked" : "missed";
+        int distance = launcher != null ? launcher.CurrentDistance : 0;
+        Services.Analytics?.PerfectBounceResolved(ScreenFlow.CurrentLevelIndex, bounceAttemptCount, outcome, distance);
+
         if (consumeAttemptOnMiss && attemptsRemaining > 0)
         {
             attemptsRemaining--;
@@ -362,6 +371,9 @@ public class PerfectBounce : MonoBehaviour
     private void ExecutePerfectBounce()
     {
         attemptsRemaining = Mathf.Max(0, attemptsRemaining - 1);
+        bounceAttemptCount++;
+        SuccessfulBounces++;
+        Services.Analytics?.PerfectBounceResolved(ScreenFlow.CurrentLevelIndex, bounceAttemptCount, "hit", launcher.CurrentDistance);
 
         float spread = AngleSpread;
         float bounceAngle = UnityEngine.Random.Range(IdealBounceAngle - spread, IdealBounceAngle + spread);

@@ -6,7 +6,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.UnityConsent;
-using Unity.Services.Analytics;
 
 public class SettingsMenu : MonoBehaviour
 {
@@ -20,8 +19,6 @@ public class SettingsMenu : MonoBehaviour
 
     private bool confirming;                 // the first tap on Log Out asks "SURE?", the second logs out
     private bool busy;                       // ignores taps while logging out
-
-    private bool analyticsConsentOn = false;
 
     public void Open()                       // Gear button: On Click → SettingsMenu.Open
     {
@@ -90,18 +87,16 @@ public class SettingsMenu : MonoBehaviour
 
     public void ConsentButton()
     {
-        analyticsConsentOn = !analyticsConsentOn;
-        var s = EndUserConsent.GetConsentState();
-        if(!analyticsConsentOn)
-        {
-            s.AnalyticsIntent = ConsentStatus.Denied;
-            AnalyticsService.Instance.RequestDataDeletion();
-        }
-        else
-        {
-            s.AnalyticsIntent = ConsentStatus.Granted;
-        }
+        ConsentState s = EndUserConsent.GetConsentState();
+        bool granting = s.AnalyticsIntent != ConsentStatus.Granted;
+        s.AnalyticsIntent = granting ? ConsentStatus.Granted : ConsentStatus.Denied;
+
+        // Apply the new consent state first (deny before requesting deletion, per GDPR / Slide 20).
         EndUserConsent.SetConsentState(s);
 
+        if (!granting)
+        {
+            Services.Analytics?.RequestDataDeletion();
+        }
     }
 }

@@ -32,6 +32,14 @@ public class ButtonClickHandler : MonoBehaviour
     {
         powerBar.SetActive(false);
         powerArrow.gameObject.SetActive(false);
+
+        int equippedBat = BatCatalog.Equipped;
+        int coinsBalance = Services.Coins?.Balance ?? 0;
+        Services.Analytics?.LevelStarted(
+            ScreenFlow.CurrentLevelIndex,
+            equippedBat,
+            BatCatalog.Name(equippedBat),
+            coinsBalance);
     }
     void Update()
     {

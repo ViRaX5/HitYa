@@ -56,6 +56,16 @@ public class ShopMenu : MonoBehaviour
         int equipped = BatCatalog.Equipped;
         SelectBat(equipped >= 0 && equipped < BatCatalog.Count && BatCatalog.Owns(equipped)
             ? equipped : BatCatalog.ClassicWood);
+
+        int coinsBalance = Services.Coins?.Balance ?? 0;
+        // TODO: Replace hardcoded 0 when the gem currency service is implemented.
+        int gemsBalance = 0;
+        Services.Analytics?.ShopOpened(
+            ScreenFlow.LastShopSource,
+            coinsBalance,
+            gemsBalance,
+            CountOwnedBats(),
+            equipped);
     }
 
     public void SelectBat(int bat)
@@ -69,7 +79,14 @@ public class ShopMenu : MonoBehaviour
     public void SelectDailyDealBat()
     {
         int dealBat = BatCatalog.DailyDealBat;
-        if (dealBat >= 0) SelectBat(dealBat);
+        if (dealBat >= 0)
+        {
+            int dealPrice = BatCatalog.Price(dealBat);
+            int balance = Services.Coins?.Balance ?? 0;
+            bool canAfford = !BatCatalog.Owns(dealBat) && dealPrice > 0 && balance >= dealPrice;
+            Services.Analytics?.DailyDealClicked(dealBat, BatCatalog.DailyDealDiscountPercent, canAfford);
+            SelectBat(dealBat);
+        }
     }
 
     public void UseSelectedBat()
@@ -79,14 +96,36 @@ public class ShopMenu : MonoBehaviour
         if (BatCatalog.Owns(selectedBat))
         {
             Services.Save.SetInt(BatCatalog.EquippedKey, selectedBat);
+            Services.Analytics?.BatEquipped(selectedBat, BatCatalog.Name(selectedBat), BatCatalog.PowerBonus(selectedBat));
         }
-        else if (BatCatalog.IsEnabled(selectedBat) && Services.Coins != null &&
-            Services.Coins.TryPurchase(BatCatalog.Price(selectedBat), BatCatalog.OwnershipKey(selectedBat)))
+        else
         {
-            _ = Services.Save.PushAsync();
+            int price = BatCatalog.Price(selectedBat);
+            bool isDailyDeal = selectedBat == BatCatalog.DailyDealBat;
+            if (BatCatalog.IsEnabled(selectedBat) && Services.Coins != null &&
+                Services.Coins.TryPurchase(price, BatCatalog.OwnershipKey(selectedBat)))
+            {
+                _ = Services.Save.PushAsync();
+                Services.Analytics?.ItemAcquired(
+                    selectedBat,
+                    BatCatalog.Name(selectedBat),
+                    price,
+                    isDailyDeal,
+                    Services.Coins.Balance);
+            }
         }
 
         Show();
+    }
+
+    private static int CountOwnedBats()
+    {
+        int owned = 0;
+        for (int bat = 0; bat < BatCatalog.Count; bat++)
+        {
+            if (BatCatalog.Owns(bat)) owned++;
+        }
+        return owned;
     }
 
     void Show()
