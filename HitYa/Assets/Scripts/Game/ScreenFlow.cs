@@ -7,7 +7,7 @@ public class ScreenFlow : MonoBehaviour
     // Shared navigation context read by Level and Shop analytics events.
     // Update CurrentLevelIndex when adding more maps/planets on the Map screen.
     public static int CurrentLevelIndex { get; set; } = 1;
-    // Update LastShopSource if additional screens (e.g., RoundOver) add a Shop button.
+    // "home" from the Home screen, "game_over" from the round over screen. Set it in any new Shop button.
     public static string LastShopSource { get; set; } = "home";
 
     private bool loadingLevel;
