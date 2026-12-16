@@ -21,6 +21,12 @@ public class Launcher : MonoBehaviour
 
     public int CurrentDistance { get; private set; }
     public GameObject AfraidVisual => afraidVisual;
+    public GameObject FlyingVisual => flyingVisual;
+    public bool IsFlying => isFlying;
+    public float PowerMultiplier => powerMultiplier;
+    public float InitialLaunchSpeedRaw { get; private set; }
+    public float InitialLaunchSpeedWithBat { get; private set; }
+    public event Action OnLaunched;
     public event Action<int> OnLanded;
 
     private Rigidbody2D rb;
@@ -54,11 +60,30 @@ public class Launcher : MonoBehaviour
         rb.simulated = true;
 
         float radians = (float)angleDegrees * Mathf.Deg2Rad;
-        float speed = (float)power * powerMultiplier;
+        float rawSpeed = (float)power * powerMultiplier;
+        float speed = rawSpeed;
         int bat = BatCatalog.Equipped;
         if (BatCatalog.Owns(bat))
             speed *= 1f + BatCatalog.PowerBonus(bat) / 100f;     // the equipped bat's bonus from EconomyConfig
 
+        InitialLaunchSpeedRaw = rawSpeed;
+        InitialLaunchSpeedWithBat = speed;
+
+        rb.linearVelocity = new Vector2(
+            Mathf.Cos(radians) * speed,
+            Mathf.Sin(radians) * speed
+        );
+
+        OnLaunched?.Invoke();
+    }
+
+    public void Bounce(float angleDegrees, float speed)
+    {
+        if (!isFlying) return;
+
+        stoppedTimer = 0f;
+
+        float radians = angleDegrees * Mathf.Deg2Rad;
         rb.linearVelocity = new Vector2(
             Mathf.Cos(radians) * speed,
             Mathf.Sin(radians) * speed
