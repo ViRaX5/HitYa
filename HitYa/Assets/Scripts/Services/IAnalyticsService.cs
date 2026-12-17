@@ -29,5 +29,7 @@ public interface IAnalyticsService
 
     void BatEquipped(int batId, string batName, int powerBonusPct);
 
+    void DailyGiftClaimed(int gemsReward, int coinsReward, int gemsBalance, int coinsBalance);
+
     void RequestDataDeletion();
 }

@@ -42,7 +42,15 @@ public class CoinShopMenu : MonoBehaviour
     public void ClaimDailyGift()             // daily gift banner, once a day
     {
         if (Services.Gems != null && Services.Gems.TryClaimDailyGift())
+        {
             _ = Services.Save.PushAsync();
+            EconomyConfig economy = Services.Config?.Economy;
+            Services.Analytics?.DailyGiftClaimed(
+                economy?.dailyGiftGems ?? 0,
+                economy?.dailyGift ?? 0,
+                Services.Gems.Balance,
+                Services.Coins?.Balance ?? 0);
+        }
         Show();
     }
 
