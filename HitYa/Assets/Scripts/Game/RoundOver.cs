@@ -171,6 +171,7 @@ public class RoundOver : MonoBehaviour
     {
         Time.timeScale = 1;
         ScreenFlow.LastShopSource = "game_over";   // sent as the source of shop_opened
+        ScreenFlow.OpenShopOnCoins = false;        // opens on the BATS tab
         SceneManager.LoadScene("Shop");
     }
 }

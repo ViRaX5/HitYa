@@ -30,9 +30,20 @@ public class ScreenFlow : MonoBehaviour
         SceneManager.LoadScene("Home");
     }
 
+    // The Shop opens on its COINS tab when this is true
+    public static bool OpenShopOnCoins { get; set; }
+
     public void Shop()                     // Shop button on Home
     {
         LastShopSource = "home";
+        OpenShopOnCoins = false;
+        SceneManager.LoadScene("Shop");
+    }
+
+    public void ShopCoins()                // coin and gem "+" buttons on Home
+    {
+        LastShopSource = "home_currency";
+        OpenShopOnCoins = true;
         SceneManager.LoadScene("Shop");
     }
 }

@@ -1,3 +1,21 @@
+## 17-12-2026 - Gems and the daily gift in the Shop's COINS tab
+
+Options: Sell coins directly or sell gems that players can spend on coins and boosters. Show the daily gift in a Home popup or a banner at the top of the COINS tab.\
+Chose: On 16-12-2026, we added gems as the premium currency and split the COINS tab into two sections. New players get 100 gems once so they can try a coin pack.\
+**GEMS** shows 100 gems for $0.99, 550 for $4.99, 1200 for $9.99 and 2600 for $19.99. The purchase buttons stay disabled until we connect a store.\
+**COINS** offers coin packs (gems → coins: 70 → 100, 200 → 320, 400 → 700, 900 → 1700). Players earn coins from runs. An optional ad will give 25 coins up to 5 times per UTC day. Its button shows the reward but stays disabled until we add an ads SDK (`adsConnected` is off in `CoinShopMenu`). One-run boosters will cost 30 gems (`boosterPrice`).\
+**Daily gift** was added on 17-12-2026. We placed a banner at the top of COINS to keep the gift with the other offers. It matches the Daily Deal banner on BATS. Players can claim 2 gems (`dailyGiftGems`) and 3 coins (`dailyGift`, previously 24 and unused) once per UTC day. After a claim, the button changes from CLAIM to TOMORROW.\
+All these values are in `EconomyConfig`. We haven't added them to Remote Config yet.\
+AI: Claude proposed the economy based on runs earning 7–8 coins and built `GemService`, the config fields and the COINS tab with Valeri. Claude also added the claim logic to `GemService` and adapted the Daily Deal banner in `CoinShopMenu` and the Shop scene.\
+Who: Valeri
+
+## 16-12-2026 - Raise bat prices for a 7-8 coin run
+
+Options: Keep 40 × 1.35 (bats cost 40-133, all five for 398 coins, about 50 runs) / raise the base only / raise the base and the growth.\
+Chose: Base 100 and growth 1.6, so bats cost 100, 160, 256, 410 and 655 (1581 coins for all five). An average run gives 7-8 coins, so the first bat takes about 13 runs and the last one about 85, and better bats earn faster through their power bonus. Changed in the EconomyConfig asset and the script defaults, and published as the same two values in Remote Config (development), which overrides the asset. Production has no Remote Config keys, so it uses the asset.\
+AI: Claude read the price code and the Remote Config cache, proposed the numbers, changed the asset and the script, and published the two keys in the UGS dashboard with Valeri's OK.\
+Who: Valeri
+
 ## 16-12-2026 - Game Override: more coins per run (metersPerCoin)
 
 Options: Keep metersPerCoin at 10 for everyone / lower it to 8 for everyone / Game Override "More coins per run" in development that sets metersPerCoin to 8 for 50% of players (All Players, rollout 50%) and keeps 10 for the rest.\

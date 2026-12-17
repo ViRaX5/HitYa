@@ -75,7 +75,9 @@ Shader "HitYa/SketchToColor"
 
             half4 frag(Varyings input) : SV_Target
             {
-                half4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
+                // Vector sprites have no texture: their colors are only in the vertices.
+                // Don't sample _MainTex: on phones an empty texture slot reads as black, which drew every layer black.
+                half4 color = input.color;
 
                 // Dark parts (lines) become ink, bright parts (fills) become paper
                 half brightness = dot(color.rgb, half3(0.299, 0.587, 0.114));
