@@ -34,3 +34,24 @@ https://docs.google.com/spreadsheets/d/1YK_5_2cNn3UXlHhu1a1o5z-_FmRATv3tCJDeEjC9
 # Account Videos for Milestone 6:
 https://drive.google.com/drive/folders/10puEpb2co2E0BxfxIe_AAaa82loawtBV?usp=sharing
 
+# Analytics for Milestone 7:
+The event plan is in [EVENTS.md](EVENTS.md).
+
+Custom events arriving in the Event Browser (`development`):
+
+![Event Browser](docs/analytics/events_recorded.png)
+
+Funnel "Core Loop - First Bat Purchase":
+
+![Funnel steps](docs/analytics/funnel_steps.png)
+![Funnel results](docs/analytics/funnel_results.png)
+
+Game Override "More coins per run" (`metersPerCoin` 8 instead of 10 for 50% of players):
+
+![Override details](docs/analytics/override_details.png)
+![Override content](docs/analytics/override_content.png)
+
+`config_assigned` event with the `assignment_id`:
+
+![config_assigned](docs/analytics/config_assigned.png)
+

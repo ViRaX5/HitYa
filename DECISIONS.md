@@ -16,6 +16,13 @@ Chose: Base 100 and growth 1.6, so bats cost 100, 160, 256, 410 and 655 (1581 co
 AI: Claude read the price code and the Remote Config cache, proposed the numbers, changed the asset and the script, and published the two keys in the UGS dashboard with Valeri's OK.\
 Who: Valeri
 
+## 16-12-2026 - Game Override: more coins per run (metersPerCoin)
+
+Options: Keep metersPerCoin at 10 for everyone / lower it to 8 for everyone / Game Override "More coins per run" in development that sets metersPerCoin to 8 for 50% of players (All Players, rollout 50%) and keeps 10 for the rest.\
+Chose: The Game Override. With 8, a 100 m run pays 12 coins instead of 10, so players in the override should reach their first bat purchase sooner. Running it on half the players lets us compare both groups before changing the default. Each player's assignmentId is sent in the config_assigned event (with meters_per_coin), so every event can be split by group. Number to watch: the share of players who complete the "Core Loop - First Bat Purchase" funnel (gameStarted → item_acquired). Guard number: runs per player (level_started per player) must not drop; if faster coins make players stop playing sooner, the override is not worth it.\
+AI: Claude Code walked Noam through setting up the override in the dashboard and drafted this entry from the team's plan. Antigravity helped Amit with the code.\
+Who: Amit (assignment tracking and the config_assigned event in code), Noam (the Game Override in the dashboard)
+
 ## 14-12-2026 - Perfect Bounce angle and strength formula
 
 Options: Fixed bounce angle and strength hardcoded in code / random angle around 45° with flat + percentage-of-initial-power strength stored in EconomyConfig.\

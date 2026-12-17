@@ -11,6 +11,7 @@ public class RoundOver : MonoBehaviour
 
     [SerializeField] TextMeshProUGUI coinsText;
     [SerializeField] TextMeshProUGUI distanceText;
+    [SerializeField] CoinCounter coinCounter;   // the coin display at the top of the round over screen
 
     private Canvas _roundOverCanvas;
     private GraphicRaycaster _roundOverRaycaster;
@@ -69,6 +70,11 @@ public class RoundOver : MonoBehaviour
     private void HandleLanded(int finalDistance)
     {
         int coinsEarned = FinishRun(finalDistance);
+
+        if (coinCounter != null)
+        {
+            coinCounter.Show();             // show the balance with this run's coins
+        }
 
         if (coinsText != null)
         {
@@ -159,5 +165,12 @@ public class RoundOver : MonoBehaviour
     {
         Time.timeScale = 1;
         SceneManager.LoadScene("Level");
+    }
+
+    public void ShopButton()                // Shop button: On Click → RoundOver.ShopButton
+    {
+        Time.timeScale = 1;
+        ScreenFlow.LastShopSource = "game_over";   // sent as the source of shop_opened
+        SceneManager.LoadScene("Shop");
     }
 }

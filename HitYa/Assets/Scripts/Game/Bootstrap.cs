@@ -32,14 +32,6 @@ public class Bootstrap : MonoBehaviour
         await configService.FetchAsync();
         Services.Config = configService;
 
-        EndUserConsent.SetConsentState(new ConsentState{AnalyticsIntent = ConsentStatus.Granted}); //bad in real life and not legal in actual games, just for testing for now
-        Services.Analytics = new UgsAnalyticsService();
-
-        if (configService.LastFetchSucceeded)
-        {
-            Services.Analytics.ConfigAssigned(configService.LastAssignmentId, configService.Economy.metersPerCoin);
-        }
-
         var saveService = new OurCloudSaveService(environment);
         await saveService.LoadAsync();
         Services.Save = saveService;
@@ -49,6 +41,16 @@ public class Bootstrap : MonoBehaviour
         GameSystems.Coins = new CoinService(Services.Save);
         GameSystems.Gems = new GemService(Services.Save);      // gives the starting gems to a new player
         AudioListener.pause = !Services.Settings.SoundOn;    // apply the saved sound setting on start
+
+        // Consent comes from the saved Share Data setting (on by default), changed in the settings panel
+        ConsentStatus consent = Services.Settings.AnalyticsConsent ? ConsentStatus.Granted : ConsentStatus.Denied;
+        EndUserConsent.SetConsentState(new ConsentState{AnalyticsIntent = consent});
+        Services.Analytics = new UgsAnalyticsService();
+
+        if (configService.LastFetchSucceeded)
+        {
+            Services.Analytics.ConfigAssigned(configService.LastAssignmentId, configService.Economy.metersPerCoin);
+        }
 
         GameLog.Log("Bootstrap: services ready");
         SceneManager.LoadScene("Home");      // only now: the first screen

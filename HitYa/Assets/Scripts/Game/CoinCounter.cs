@@ -14,5 +14,5 @@ public class CoinCounter : MonoBehaviour
         Show();
     }
 
-    void Show() => label.text = GameSystems.Coins.Balance.ToString();
+    public void Show() => label.text = GameSystems.Coins.Balance.ToString();   // RoundOver calls it again after the run's coins are added
 }
