@@ -20,7 +20,7 @@ public class EconomyConfig : ScriptableObject
     public int boosterPrice = 30;    // gems, for a one-run booster
 
     [Header("Gems")]
-    public int startingGems = 100;   // given once to every new player
+    public int startingGems = 0;     // given once to every new player
     public int[] gemPackGems = { 100, 550, 1200, 2600 };                    // gems in each real-money pack
     public int[] gemPackBonusPercent = { 0, 10, 20, 30 };                   // shown on the pack card
     public string[] gemPackPrices = { "$0.99", "$4.99", "$9.99", "$19.99" }; // shown only, until a store is connected

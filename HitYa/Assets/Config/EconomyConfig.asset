@@ -23,7 +23,7 @@ MonoBehaviour:
   upgradeGrowth: 1.6
   upgradeMaxLevel: 10
   boosterPrice: 30
-  startingGems: 100
+  startingGems: 0
   gemPackGems: 6400000026020000b0040000280a0000i
   gemPackBonusPercent: 000000000a000000140000001e000000i
   gemPackPrices:
