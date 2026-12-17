@@ -47,6 +47,7 @@ public class Bootstrap : MonoBehaviour
 
         Services.Settings = new SettingsService(Services.Save);
         GameSystems.Coins = new CoinService(Services.Save);
+        GameSystems.Gems = new GemService(Services.Save);      // gives the starting gems to a new player
         AudioListener.pause = !Services.Settings.SoundOn;    // apply the saved sound setting on start
 
         GameLog.Log("Bootstrap: services ready");

@@ -14,17 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Services::EconomyConfig
   metersPerCoin: 10
   coinsPerStep: 1
-  dailyGift: 24
-  adReward: 10
+  dailyGift: 3
+  dailyGiftGems: 2
+  adReward: 25
+  adDailyLimit: 5
   questReward: 20
-  upgradeBaseCost: 40
-  upgradeGrowth: 1.35
+  upgradeBaseCost: 100
+  upgradeGrowth: 1.6
   upgradeMaxLevel: 10
-  boosterPrice: 100
-  batPowerBonusPercent:
-  - 0
-  - 5
-  - 10
-  - 25
-  - 15
-  - 20
+  boosterPrice: 30
+  startingGems: 100
+  gemPackGems: 6400000026020000b0040000280a0000i
+  gemPackBonusPercent: 000000000a000000140000001e000000i
+  gemPackPrices:
+  - $0.99
+  - $4.99
+  - $9.99
+  - $19.99
+  coinPackGemCost: 46000000c80000009001000084030000i
+  coinPackCoins: 6400000040010000bc020000a4060000i
+  batPowerBonusPercent: 00000000050000000a000000190000000f00000014000000i
+  dailyDealBatId: 3
+  dailyDealDiscountPercent: 50
+  enabledBatIds: 000000000100000002000000030000000400000005000000i
+  perfectBounceMaxCount: 1
+  perfectBounceAngleSpread: 15
+  perfectBounceFlatPower: 15
+  perfectBounceInitialPowerPercent: 60

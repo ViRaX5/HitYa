@@ -7,15 +7,27 @@ public class EconomyConfig : ScriptableObject
     [Header("Sources")]
     public int metersPerCoin = 10;   // step
     public int coinsPerStep = 1;     // coins for each step
-    public int dailyGift = 24;
-    public int adReward = 10;
+    public int dailyGift = 3;        // coins in the daily gift popup on Home
+    public int dailyGiftGems = 2;    // gems in the daily gift popup on Home
+    public int adReward = 25;        // coins for one optional ad in the Shop
+    public int adDailyLimit = 5;     // ads a player can watch for coins each day (UTC)
     public int questReward = 20;
 
     [Header("Upgrade, the big sink")]
-    public int upgradeBaseCost = 40;
-    public float upgradeGrowth = 1.35f;
+    public int upgradeBaseCost = 100;
+    public float upgradeGrowth = 1.6f;
     public int upgradeMaxLevel = 10;
-    public int boosterPrice = 100;
+    public int boosterPrice = 30;    // gems, for a one-run booster
+
+    [Header("Gems")]
+    public int startingGems = 100;   // given once to every new player
+    public int[] gemPackGems = { 100, 550, 1200, 2600 };                    // gems in each real-money pack
+    public int[] gemPackBonusPercent = { 0, 10, 20, 30 };                   // shown on the pack card
+    public string[] gemPackPrices = { "$0.99", "$4.99", "$9.99", "$19.99" }; // shown only, until a store is connected
+
+    [Header("Coin Packs, bought with gems")]
+    public int[] coinPackGemCost = { 70, 200, 400, 900 };
+    public int[] coinPackCoins = { 100, 320, 700, 1700 };
 
     [Header("Bats")]
     public int[] batPowerBonusPercent = { 0, 5, 10, 25, 15, 20 };   // hit power bonus by bat id: Classic Wood, Steel Bat, Neon Zap, Golden Slugger, Candy Cane, Flame Bat

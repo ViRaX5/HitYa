@@ -58,8 +58,7 @@ public class ShopMenu : MonoBehaviour
             ? equipped : BatCatalog.ClassicWood);
 
         int coinsBalance = Services.Coins?.Balance ?? 0;
-        // TODO: Replace hardcoded 0 when the gem currency service is implemented.
-        int gemsBalance = 0;
+        int gemsBalance = Services.Gems?.Balance ?? 0;
         Services.Analytics?.ShopOpened(
             ScreenFlow.LastShopSource,
             coinsBalance,
@@ -117,6 +116,8 @@ public class ShopMenu : MonoBehaviour
 
         Show();
     }
+
+    public void Refresh() => Show();      // ShopTabs, when the BATS tab opens
 
     private static int CountOwnedBats()
     {
