@@ -4437,9 +4437,10 @@ MonoBehaviour:
   minAirTimeBeforeArming: 0.15
   minFallSpeed: 1
   consumeAttemptOnMiss: 1
-  antiSpamLeadTime: 0.1
-  spamTapThreshold: 2
+  antiSpamLeadTime: 0.4
+  spamTapThreshold: 3
   spamTapInterval: 0.35
+  spamConfirmDelay: 0.16
   includeBatBonusInBounce: 1
   fallbackMaxBounces: 1
   fallbackAngleSpread: 15
@@ -4451,8 +4452,7 @@ MonoBehaviour:
   glowBaseScale: 1
   glowPulseScale: 1.3
   flashScalePop: 1.2
-  hapticDurationMs: 25
-  hapticAmplitude: 180
+  hapticAmplitude: 100
 --- !u!1 &1076740469
 GameObject:
   m_ObjectHideFlags: 0

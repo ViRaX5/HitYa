@@ -54,7 +54,7 @@ public class ShopMenu : MonoBehaviour
         }
 
         int equipped = BatCatalog.Equipped;
-        SelectBat(equipped >= 0 && equipped < BatCatalog.Count && BatCatalog.Owns(equipped)
+        ApplySelectedBat(equipped >= 0 && equipped < BatCatalog.Count && BatCatalog.Owns(equipped)
             ? equipped : BatCatalog.ClassicWood);
 
         int coinsBalance = Services.Coins?.Balance ?? 0;
@@ -68,6 +68,14 @@ public class ShopMenu : MonoBehaviour
     }
 
     public void SelectBat(int bat)
+    {
+        if (bat < 0 || bat >= BatCatalog.Count || !BatCatalog.IsVisibleInShop(bat)) return;
+
+        Services.Haptics?.Play(Haptic.Tick);
+        ApplySelectedBat(bat);
+    }
+
+    private void ApplySelectedBat(int bat)
     {
         if (bat < 0 || bat >= BatCatalog.Count || !BatCatalog.IsVisibleInShop(bat)) return;
 
@@ -95,6 +103,7 @@ public class ShopMenu : MonoBehaviour
         if (BatCatalog.Owns(selectedBat))
         {
             Services.Save.SetInt(BatCatalog.EquippedKey, selectedBat);
+            Services.Haptics?.Play(Haptic.HeavyClick);
             Services.Analytics?.BatEquipped(selectedBat, BatCatalog.Name(selectedBat), BatCatalog.PowerBonus(selectedBat));
         }
         else
@@ -105,6 +114,7 @@ public class ShopMenu : MonoBehaviour
                 Services.Coins.TryPurchase(price, BatCatalog.OwnershipKey(selectedBat)))
             {
                 _ = Services.Save.PushAsync();
+                Services.Haptics?.Play(Haptic.DoubleClick);
                 Services.Analytics?.ItemAcquired(
                     selectedBat,
                     BatCatalog.Name(selectedBat),

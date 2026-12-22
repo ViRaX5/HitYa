@@ -1,3 +1,10 @@
+## 23-12-2026 - Native Android haptics service and feedback levels
+
+Options: Keep inline vibration code in scripts / use Unity's `Handheld.Vibrate()` / route all haptics through `IHapticService` using Android's `VibrationEffect` using JNI.\
+Chose: Added `IHapticService` (`AndroidHaptics` on Android with the `VIBRATE` manifest permission, `LogHaptics` in the Editor), gated by `Services.Settings.HapticsOn` so the Settings toggle controls every vibration in one place and cancels active haptics on pause or focus loss. Used tiered feedback so menu taps stay subtle while key moments stand out: light ticks on UI buttons, stronger clicks on angle lock and equipping, double-clicks on purchases and rewards, power-scaled vibrations on launch, and a soft window cue contrasted with a strong error buzz on Perfect Bounce spam.\
+AI: Antigravity helped come up with ideas for when to use haptics and helped with the implementation. I defined the feel, tested on Android, and guided the adjustments.\
+Who: Amit
+
 ## 17-12-2026 - Gems and the daily gift in the Shop's COINS tab
 
 Options: Sell coins directly or sell gems that players can spend on coins and boosters. Show the daily gift in a Home popup or a banner at the top of the COINS tab.\

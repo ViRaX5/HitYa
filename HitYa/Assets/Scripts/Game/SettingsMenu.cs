@@ -26,12 +26,17 @@ public class SettingsMenu : MonoBehaviour
 
     public void Open()                       // Gear button: On Click → SettingsMenu.Open
     {
+        Services.Haptics?.Play(Haptic.Tick);
         RefreshAccount();
         RefreshToggles();
         panel.SetActive(true);
     }
 
-    public void Close() => panel.SetActive(false);   // Close button and the dimmed area: On Click → SettingsMenu.Close
+    public void Close()                      // Close button and the dimmed area: On Click → SettingsMenu.Close
+    {
+        Services.Haptics?.Play(Haptic.Tick);
+        panel.SetActive(false);
+    }
 
     // The player signed in now (anonymous or account), and whether it already has a username.
     private void RefreshAccount()
@@ -55,6 +60,7 @@ public class SettingsMenu : MonoBehaviour
     public async void LogOut()
     {
         if (busy) return;
+        Services.Haptics?.Play(Haptic.Tick);
         if (!confirming)
         {
             confirming = true;
@@ -103,10 +109,13 @@ public class SettingsMenu : MonoBehaviour
     {
         Services.Settings.HapticsOn = isOn;
         RefreshToggles();
+        if (isOn) Services.Haptics?.Play(Haptic.Tick);
+        else Services.Haptics?.Stop();
     }
 
     public void ConsentButton(bool granting) // Share Data toggle: On Value Changed (Boolean) → SettingsMenu.ConsentButton (Dynamic bool)
     {
+        Services.Haptics?.Play(Haptic.Tick);
         ConsentState s = EndUserConsent.GetConsentState();
         s.AnalyticsIntent = granting ? ConsentStatus.Granted : ConsentStatus.Denied;
 

@@ -42,7 +42,10 @@ public class CoinShopMenu : MonoBehaviour
     public void ClaimDailyGift()             // daily gift banner, once a day
     {
         if (Services.Gems != null && Services.Gems.TryClaimDailyGift())
+        {
             _ = Services.Save.PushAsync();
+            Services.Haptics?.Play(Haptic.DoubleClick);
+        }
         Show();
     }
 
@@ -50,7 +53,10 @@ public class CoinShopMenu : MonoBehaviour
     {
         // Called after the ad was watched, once an ads SDK is connected
         if (adsConnected && Services.Coins != null && Services.Coins.TryClaimAdReward())
+        {
             _ = Services.Save.PushAsync();
+            Services.Haptics?.Play(Haptic.DoubleClick);
+        }
         Show();
     }
 
@@ -62,6 +68,7 @@ public class CoinShopMenu : MonoBehaviour
             Services.Gems.TryBuyCoins(economy.coinPackGemCost[pack], economy.coinPackCoins[pack]))
         {
             _ = Services.Save.PushAsync();
+            Services.Haptics?.Play(Haptic.DoubleClick);
         }
         Show();
     }

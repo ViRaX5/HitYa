@@ -17,18 +17,22 @@ public class PauseMenu : MonoBehaviour
 
     public void Pause()
     {
+        Services.Haptics?.Stop();
+        Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 0;
         pauseMenu.SetActive(true);
     }
 
     public void ResumeButton()
     {
+        Services.Haptics?.Play(Haptic.Tick);
         pauseMenu.SetActive(false);
         Time.timeScale = 1;
     }
 
     public void HomeButton()
     {
+        Services.Haptics?.Play(Haptic.Tick);
         int distance = stickmanLauncher != null ? stickmanLauncher.CurrentDistance : 0;
         Services.Analytics?.RunExitedEarly(ScreenFlow.CurrentLevelIndex, "home", distance);
         Time.timeScale = 1;
@@ -37,6 +41,7 @@ public class PauseMenu : MonoBehaviour
 
     public void RetryButton()
     {
+        Services.Haptics?.Play(Haptic.Tick);
         int distance = stickmanLauncher != null ? stickmanLauncher.CurrentDistance : 0;
         Services.Analytics?.RunExitedEarly(ScreenFlow.CurrentLevelIndex, "retry", distance);
         Time.timeScale = 1;

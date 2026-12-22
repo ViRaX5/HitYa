@@ -9,6 +9,7 @@ public interface ISaveService
 
     bool HasUnsavedChanges { get; }      // true while there is progress the cloud doesn't have yet
 
+    void SaveNow();                      // synchronous local flush on focus lost / pause / quit (no network call)
     Task LoadAsync();
     Task PushAsync();
     Task LoadForSwitchedAccountAsync();   // after a sign-in to another account: that account's cloud save replaces the one on this phone

@@ -38,6 +38,11 @@ public class Bootstrap : MonoBehaviour
         _ = Services.Save.PushAsync();
 
         Services.Settings = new SettingsService(Services.Save);
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Services.Haptics = new AndroidHaptics();
+#else
+        Services.Haptics = new LogHaptics();
+#endif
         GameSystems.Coins = new CoinService(Services.Save);
         GameSystems.Gems = new GemService(Services.Save);      // gives the starting gems to a new player
         AudioListener.pause = !Services.Settings.SoundOn;    // apply the saved sound setting on start
@@ -91,7 +96,12 @@ public class Bootstrap : MonoBehaviour
 
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (hasFocus && Services.Save != null)
+        if (!hasFocus)
+        {
+            Services.Haptics?.Stop();
+            Services.Save?.SaveNow();
+        }
+        else if (Services.Save != null)
         {
             _ = Services.Save.PushAsync();
         }
@@ -99,14 +109,21 @@ public class Bootstrap : MonoBehaviour
 
     private void OnApplicationPause(bool paused)
     {
-        if (paused && Services.Save != null)
+        if (paused)
         {
-            _ = Services.Save.PushAsync();
+            Services.Haptics?.Stop();
+            Services.Save?.SaveNow();
+            if (Services.Save != null)
+            {
+                _ = Services.Save.PushAsync();
+            }
         }
     }
 
     private void OnApplicationQuit()
     {
+        Services.Haptics?.Stop();
+        Services.Save?.SaveNow();
         if (Services.Save != null)
         {
             _ = Services.Save.PushAsync();
