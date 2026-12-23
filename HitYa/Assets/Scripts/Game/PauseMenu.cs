@@ -6,6 +6,7 @@ public class PauseMenu : MonoBehaviour
 
     [SerializeField] GameObject pauseMenu;
     [SerializeField] Launcher stickmanLauncher;
+    [SerializeField] ButtonClickHandler buttonClickHandler;   // stops the distance counter while paused
 
     void Awake()
     {
@@ -13,6 +14,30 @@ public class PauseMenu : MonoBehaviour
         {
             stickmanLauncher = FindAnyObjectByType<Launcher>();
         }
+        if (buttonClickHandler == null)
+        {
+            buttonClickHandler = FindAnyObjectByType<ButtonClickHandler>();
+        }
+    }
+
+    // Leaving the app during a level (Home button, a call, pulling down the notifications) opens the pause menu,
+    // so the player comes back to a paused game
+    void OnApplicationPause(bool paused)
+    {
+        if (paused) PauseOnLeave();
+    }
+
+    void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus) PauseOnLeave();
+    }
+
+    private void PauseOnLeave()
+    {
+        if (Time.timeScale == 0) return;   // already paused, or Round Over is showing
+        Time.timeScale = 0;
+        pauseMenu.SetActive(true);
+        if (buttonClickHandler != null) buttonClickHandler.PausedClicked();
     }
 
     public void Pause()
