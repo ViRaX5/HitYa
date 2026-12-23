@@ -12,6 +12,7 @@ public class RoundOver : MonoBehaviour
     [SerializeField] TextMeshProUGUI coinsText;
     [SerializeField] TextMeshProUGUI distanceText;
     [SerializeField] CoinCounter coinCounter;   // the coin display at the top of the round over screen
+    [SerializeField] ReminderPrompt reminderPrompt;   // asks "Want a reminder?" after the run
 
     private Canvas _roundOverCanvas;
     private GraphicRaycaster _roundOverRaycaster;
@@ -87,6 +88,11 @@ public class RoundOver : MonoBehaviour
         }
 
         EndRound();
+
+        if (reminderPrompt != null)
+        {
+            reminderPrompt.ShowIfNeeded();
+        }
     }
 
     private int FinishRun(int finalDistance)

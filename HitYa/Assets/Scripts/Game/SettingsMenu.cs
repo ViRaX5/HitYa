@@ -20,6 +20,8 @@ public class SettingsMenu : MonoBehaviour
     [SerializeField] TextMeshProUGUI hapticsText;    // ON / OFF on the Haptics toggle
     [SerializeField] Toggle consentToggle;           // the Share Data toggle
     [SerializeField] TextMeshProUGUI consentText;    // ON / OFF on the Share Data toggle
+    [SerializeField] Toggle remindersToggle;         // the Reminders toggle
+    [SerializeField] TextMeshProUGUI remindersText;  // ON / OFF on the Reminders toggle
 
     private bool confirming;                 // the first tap on Log Out asks "SURE?", the second logs out
     private bool busy;                       // ignores taps while logging out
@@ -96,13 +98,43 @@ public class SettingsMenu : MonoBehaviour
         SceneManager.LoadScene("Home");                      // reopen Home with the guest's coins and bats
     }
 
-    // Show the saved Haptics and Share Data settings without triggering the change events
+    // Show the saved Haptics, Share Data and Reminders settings without triggering the change events
     private void RefreshToggles()
     {
         hapticsToggle.SetIsOnWithoutNotify(Services.Settings.HapticsOn);
         hapticsText.SetText(Services.Settings.HapticsOn ? "ON" : "OFF");
         consentToggle.SetIsOnWithoutNotify(Services.Settings.AnalyticsConsent);
         consentText.SetText(Services.Settings.AnalyticsConsent ? "ON" : "OFF");
+        bool reminders = Services.Settings.RemindersOn && Services.Notifications.Allowed;
+        remindersToggle.SetIsOnWithoutNotify(reminders);
+        remindersText.SetText(reminders ? "ON" : "OFF");
+    }
+
+    // Back from the phone's settings: the player may have allowed or blocked notifications there
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus && panel.activeSelf) RefreshToggles();
+    }
+
+    // Reminders toggle: On Value Changed (Boolean) → SettingsMenu.SetReminders (Dynamic bool)
+    public async void SetReminders(bool isOn)
+    {
+        Services.Haptics?.Play(Haptic.Tick);
+        if (!isOn)
+        {
+            Services.Settings.RemindersOn = false;
+            Services.Settings.ReminderAskDay = int.MaxValue;   // turned off by hand: Round Over never asks again
+        }
+        else if (Services.Notifications.CanAsk)
+        {
+            Services.Settings.RemindersOn = await Services.Notifications.AskPermissionAsync();
+        }
+        else
+        {
+            Services.Settings.RemindersOn = true;              // starts working once the player allows it on the phone
+            Services.Notifications.OpenPhoneSettings();
+        }
+        RefreshToggles();
     }
 
     public void SetHaptics(bool isOn)        // Haptics toggle: On Value Changed (Boolean) → SettingsMenu.SetHaptics (Dynamic bool)
