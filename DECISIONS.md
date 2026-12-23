@@ -1,3 +1,12 @@
+## 23-12-2026 - Return reminders: when we ask and when they fire
+
+Options: Ask for the notification permission at launch / after the first run with our own question first. One reminder 24 hours after the player leaves / two, at 24 and 48 hours / a ladder on days 1, 3 and 7.\
+Chose: The first time a run ends, Round Over asks our own "Want a reminder?", and Android's permission dialog opens only after YES, because Android shows that dialog at most twice. After NOT NOW, or a no to Android's dialog, we wait 3 days before asking again. A Reminders toggle in Settings turns it on or off, and after the player turns it off there we never ask again.\
+**The rule:** one reminder 24 hours after the player leaves the game and one more on day 3 (72 hours), then we stop. A time between 22:00 and 09:00 waits until 09:00. Both are cancelled when the player comes back and scheduled again when they leave, so they never show during play, never pile up, and count from the end of the last session. We chose day 3 over 48 hours to leave a quiet day between them.\
+**The text:** after 24 hours, "Your daily gift is ready" / "2 gems and 3 coins are waiting in the Shop" (the amounts come from `EconomyConfig`). The gift resets every UTC day, so after 24 hours it is always true. On day 3, "The stickman is getting too comfortable" / "Come hit him!", a joke in the game's style instead of "we miss you".\
+AI: Claude compared the plan with the lecture, and built `INotificationService`, the popup, the Settings toggle and the icon.\
+Who: Valeri
+
 ## 23-12-2026 - Native Android haptics service and feedback levels
 
 Options: Keep inline vibration code in scripts / use Unity's `Handheld.Vibrate()` / route all haptics through `IHapticService` using Android's `VibrationEffect` using JNI.\

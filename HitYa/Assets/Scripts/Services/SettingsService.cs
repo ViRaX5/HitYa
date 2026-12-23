@@ -7,6 +7,8 @@ public class SettingsService : ISettingsService
     private const string MusicVolumeKey = "musicVolume";
     private const string HapticsOnKey = "hapticsOn";
     private const string AnalyticsConsentKey = "analyticsConsent";
+    private const string RemindersOnKey = "remindersOn";
+    private const string ReminderAskDayKey = "reminder.ask.day";
     private readonly ISaveService save;
 
     public event Action MusicVolumeChanged;
@@ -50,5 +52,18 @@ public class SettingsService : ISettingsService
     {
         get => save.GetInt(AnalyticsConsentKey, 1) == 1;
         set => save.SetInt(AnalyticsConsentKey, value ? 1 : 0);
+    }
+
+    // Saved as 1 (on) / 0 (off). Off by default: only the player's own yes turns the reminder on.
+    public bool RemindersOn
+    {
+        get => save.GetInt(RemindersOnKey, 0) == 1;
+        set => save.SetInt(RemindersOnKey, value ? 1 : 0);
+    }
+
+    public int ReminderAskDay
+    {
+        get => save.GetInt(ReminderAskDayKey, 0);
+        set => save.SetInt(ReminderAskDayKey, value);
     }
 }
