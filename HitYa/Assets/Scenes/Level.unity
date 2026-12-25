@@ -4918,6 +4918,7 @@ MonoBehaviour:
   coinsText: {fileID: 840138565}
   distanceText: {fileID: 1161307964}
   coinCounter: {fileID: 1806385071}
+  gemCounter: {fileID: 1806385072}
   reminderPrompt: {fileID: 1095132175}
 --- !u!114 &1095132175
 MonoBehaviour:
@@ -7823,6 +7824,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1806385070}
   - component: {fileID: 1806385071}
+  - component: {fileID: 1806385072}
   m_Layer: 5
   m_Name: TopBar
   m_TagString: Untagged
@@ -7866,6 +7868,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::CoinCounter
   label: {fileID: 218816964}
+--- !u!114 &1806385072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806385069}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab34c64d01f166242be77f5173697429, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::GemCounter
+  label: {fileID: 503143471}
 --- !u!1 &1830621961
 GameObject:
   m_ObjectHideFlags: 0

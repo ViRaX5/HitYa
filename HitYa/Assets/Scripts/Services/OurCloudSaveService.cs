@@ -81,7 +81,9 @@ public class OurCloudSaveService : ISaveService
                 return;
             }
             cloudData.values ??= new Dictionary<string, int>();
-            if(!_hasLocalFile || cloudData.savedAtUtc >= _data.savedAtUtc)
+            bool cloudIsNewerOrSame = cloudData.savedAtUtc > _data.savedAtUtc
+                || (cloudData.savedAtUtc == _data.savedAtUtc && cloudData.revision >= _data.revision);
+            if (!_hasLocalFile || cloudIsNewerOrSame)
             {
                 bool wasTampered = _tamperDetected;
                 cloudData.playerId = currentPlayerId;
@@ -182,6 +184,7 @@ public class OurCloudSaveService : ISaveService
         }
         if (!_isDirty || _isPushing) return;
         _isPushing = true;
+        bool needsFollowUpPush = false;
         string activePlayerId = null;
         try
         {
@@ -201,18 +204,35 @@ public class OurCloudSaveService : ISaveService
 
             _data.playerId = activePlayerId;
             long pushedTimestamp = _data.savedAtUtc;
+            long pushedRevision = _data.revision;
+            var snapshot = new SaveData
+            {
+                version = _data.version,
+                savedAtUtc = _data.savedAtUtc,
+                revision = _data.revision,
+                playerId = _data.playerId,
+                values = new Dictionary<string, int>(_data.values)
+            };
             var dataToSave = new Dictionary<string, object>
             {
-                {_CloudKey, _data }
+                { _CloudKey, snapshot }
             };
             await CloudSaveService.Instance.Data.Player.SaveAsync(dataToSave);
-            // A sign-in to another account during the upload replaces _data: then this push must not mark it clean
-            if(!_tamperDetected &&
-               _data.savedAtUtc == pushedTimestamp &&
-               string.Equals(_data.playerId, activePlayerId, StringComparison.Ordinal))
+            // A sign-in to another account or a new edit during the upload changes playerId/revision:
+            // only mark clean when nothing changed since this snapshot was taken.
+            if (!_tamperDetected &&
+                _data.savedAtUtc == pushedTimestamp &&
+                _data.revision == pushedRevision &&
+                string.Equals(_data.playerId, activePlayerId, StringComparison.Ordinal))
             {
                 _isDirty = false;
                 SaveLocal(createBackup: false);
+            }
+            else if (!_tamperDetected &&
+                     _isDirty &&
+                     string.Equals(_data.playerId, activePlayerId, StringComparison.Ordinal))
+            {
+                needsFollowUpPush = true;
             }
         }
         catch(Exception e)
@@ -227,6 +247,11 @@ public class OurCloudSaveService : ISaveService
         finally
         {
             _isPushing = false;
+        }
+
+        if (needsFollowUpPush)
+        {
+            await PushAsync();
         }
     }
 
@@ -267,6 +292,7 @@ public class OurCloudSaveService : ISaveService
             _data.playerId = AuthenticationService.Instance.PlayerId;
         }
         _data.savedAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        _data.revision++;
         _isDirty = true;
         _hasLocalFile = true;
         SaveLocal();
@@ -433,6 +459,7 @@ public class OurCloudSaveService : ISaveService
     {
         public int version = 1;
         public long savedAtUtc;
+        public long revision;
         public string playerId;            // the player this save belongs to; a save of another player is never uploaded
         public Dictionary<string, int> values = new();
     }
