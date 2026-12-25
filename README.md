@@ -55,3 +55,8 @@ Game Override "More coins per run" (`metersPerCoin` 8 instead of 10 for 50% of p
 
 ![config_assigned](docs/analytics/config_assigned.png)
 
+# Milestone 8 Survive a kill videos:
+https://drive.google.com/drive/folders/1t0FjMkF_ZqMIZr-eFTN8idrdmB89Ie2I?usp=sharing
+
+# Milestone 8 Return Reminder screenshots:
+https://drive.google.com/drive/folders/1FLWLlH3SvPUUyMgj38cZQXNiMhy9I8JX?usp=sharing

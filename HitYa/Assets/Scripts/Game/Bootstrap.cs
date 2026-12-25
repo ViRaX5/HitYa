@@ -15,6 +15,9 @@ public class Bootstrap : MonoBehaviour
     [SerializeField] float requiredSlowDuration = 4f;
     [SerializeField] float graceDuration = 2f;
 
+    [Header("Return Reminder")]
+    [SerializeField] int reminderTestSeconds = 0;   // 0 = the real 24 hours and 3 days. Set 10 to test on a phone (Development Build only)
+
     void Awake()
     {
         DontDestroyOnLoad(gameObject);       // Services survives every scene change
@@ -38,6 +41,14 @@ public class Bootstrap : MonoBehaviour
         _ = Services.Save.PushAsync();
 
         Services.Settings = new SettingsService(Services.Save);
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Services.Haptics = new AndroidHaptics();
+        Services.Notifications = new AndroidNotifications(Debug.isDebugBuild ? reminderTestSeconds : 0);
+#else
+        Services.Haptics = new LogHaptics();
+        Services.Notifications = new LogNotifications(reminderTestSeconds);
+#endif
+        Services.Notifications.CancelAll();      // after a kill the game starts here, without OnApplicationPause(false)
         GameSystems.Coins = new CoinService(Services.Save);
         GameSystems.Gems = new GemService(Services.Save);      // gives the starting gems to a new player
         AudioListener.pause = !Services.Settings.SoundOn;    // apply the saved sound setting on start
@@ -91,7 +102,12 @@ public class Bootstrap : MonoBehaviour
 
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (hasFocus && Services.Save != null)
+        if (!hasFocus)
+        {
+            Services.Haptics?.Stop();
+            Services.Save?.SaveNow();
+        }
+        else if (Services.Save != null)
         {
             _ = Services.Save.PushAsync();
         }
@@ -99,14 +115,26 @@ public class Bootstrap : MonoBehaviour
 
     private void OnApplicationPause(bool paused)
     {
-        if (paused && Services.Save != null)
+        if (paused)
         {
-            _ = Services.Save.PushAsync();
+            Services.Haptics?.Stop();
+            Services.Save?.SaveNow();
+            Services.Notifications?.ScheduleReminders();
+            if (Services.Save != null)
+            {
+                _ = Services.Save.PushAsync();
+            }
+        }
+        else
+        {
+            Services.Notifications?.CancelAll();
         }
     }
 
     private void OnApplicationQuit()
     {
+        Services.Haptics?.Stop();
+        Services.Save?.SaveNow();
         if (Services.Save != null)
         {
             _ = Services.Save.PushAsync();

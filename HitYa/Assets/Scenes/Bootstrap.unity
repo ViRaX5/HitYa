@@ -170,6 +170,7 @@ MonoBehaviour:
   fallbackFpsThreshold: 45
   requiredSlowDuration: 4
   graceDuration: 2
+  reminderTestSeconds: 0
 --- !u!1 &1322259072
 GameObject:
   m_ObjectHideFlags: 0

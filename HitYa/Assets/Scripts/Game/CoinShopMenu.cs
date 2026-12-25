@@ -50,6 +50,7 @@ public class CoinShopMenu : MonoBehaviour
                 economy?.dailyGift ?? 0,
                 Services.Gems.Balance,
                 Services.Coins?.Balance ?? 0);
+            Services.Haptics?.Play(Haptic.DoubleClick);
         }
         Show();
     }
@@ -58,7 +59,10 @@ public class CoinShopMenu : MonoBehaviour
     {
         // Called after the ad was watched, once an ads SDK is connected
         if (adsConnected && Services.Coins != null && Services.Coins.TryClaimAdReward())
+        {
             _ = Services.Save.PushAsync();
+            Services.Haptics?.Play(Haptic.DoubleClick);
+        }
         Show();
     }
 
@@ -70,6 +74,7 @@ public class CoinShopMenu : MonoBehaviour
             Services.Gems.TryBuyCoins(economy.coinPackGemCost[pack], economy.coinPackCoins[pack]))
         {
             _ = Services.Save.PushAsync();
+            Services.Haptics?.Play(Haptic.DoubleClick);
         }
         Show();
     }

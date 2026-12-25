@@ -28,11 +28,23 @@ public class ShopTabs : MonoBehaviour
         labelColor = coinsLabel.color;
         labelMaterial = coinsLabel.fontSharedMaterial;
 
-        if (ScreenFlow.OpenShopOnCoins) ShowCoins();
-        else ShowBats();
+        if (ScreenFlow.OpenShopOnCoins) ShowCoinsTab();
+        else ShowBatsTab();
     }
 
     public void ShowBats()                       // BATS tab
+    {
+        Services.Haptics?.Play(Haptic.Tick);
+        ShowBatsTab();
+    }
+
+    public void ShowCoins()                      // COINS tab, and the coin and gem "+" buttons on Home
+    {
+        Services.Haptics?.Play(Haptic.Tick);
+        ShowCoinsTab();
+    }
+
+    private void ShowBatsTab()
     {
         foreach (GameObject part in batsPage) part.SetActive(true);
         coinsPage.SetActive(false);
@@ -41,7 +53,7 @@ public class ShopTabs : MonoBehaviour
         shopMenu.Refresh();
     }
 
-    public void ShowCoins()                      // COINS tab, and the coin and gem "+" buttons on Home
+    private void ShowCoinsTab()
     {
         foreach (GameObject part in batsPage) part.SetActive(false);
         coinsPage.SetActive(true);

@@ -230,6 +230,12 @@ public class OurCloudSaveService : ISaveService
         }
     }
 
+    public void SaveNow()
+    {
+        if (_tamperDetected || (!_hasLocalFile && !_isDirty)) return;
+        SaveLocal(createBackup: false);
+    }
+
     public int GetInt(string key, int fallback = 0)
     {
         return _data.values.TryGetValue(key, out int value) ? value : fallback;

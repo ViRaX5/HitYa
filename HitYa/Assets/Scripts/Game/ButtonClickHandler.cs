@@ -70,13 +70,16 @@ public class ButtonClickHandler : MonoBehaviour
             angleArrow.gameObject.SetActive(false);
             powerBar.SetActive(true);
             powerArrow.gameObject.SetActive(true);
+            Services.Haptics?.Play(Haptic.Click);
         }
         else
         {
             float powerClamped = powerArrow.NormalizedTime;
             powerHit = (1 - powerClamped) * strength;
+            float power01 = strength > 0.0 ? Mathf.Clamp01((float)(powerHit / strength)) : 1f;
 
             stickmanLauncher.Launch(angleHit, powerHit);
+            Services.Haptics?.PlayScaled(power01);
 
             button.SetActive(false);
             powerBar.SetActive(false);
