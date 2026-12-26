@@ -12,6 +12,7 @@ public class RoundOver : MonoBehaviour
     [SerializeField] TextMeshProUGUI coinsText;
     [SerializeField] TextMeshProUGUI distanceText;
     [SerializeField] CoinCounter coinCounter;   // the coin display at the top of the round over screen
+    [SerializeField] GemCounter gemCounter;     // the gem display at the top of the round over screen
     [SerializeField] ReminderPrompt reminderPrompt;   // asks "Want a reminder?" after the run
 
     private Canvas _roundOverCanvas;
@@ -75,6 +76,11 @@ public class RoundOver : MonoBehaviour
         if (coinCounter != null)
         {
             coinCounter.Show();             // show the balance with this run's coins
+        }
+
+        if (gemCounter != null)
+        {
+            gemCounter.Show();              // show the current gem balance
         }
 
         if (coinsText != null)

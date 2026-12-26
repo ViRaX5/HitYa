@@ -1,3 +1,10 @@
+## 25-12-2026 - Save revision counter to prevent same-second Cloud Save loss
+
+Options: Bump `savedAtUtc` by +1 second on rapid writes / compare the live save against an in-memory snapshot after upload / add a `revision` counter to `SaveData` and upload a frozen snapshot.\
+Chose: Added a `long revision` counter to `SaveData` (incremented on every local write while keeping `savedAtUtc` as real UTC seconds) and uploaded a frozen snapshot in `PushAsync`. Bumping `savedAtUtc` could push timestamps into the future if a player spammed changes and break multi-device syncing, and comparing only an in-memory snapshot wouldn't help if the app was killed before a second upload finished. With `revision` stored inside the signed save, `PushAsync` detects mid-upload edits cleanly (and triggers a follow-up push), `LoadAsync` breaks same-second ties accurately, and existing saves stay backwards-compatible.\
+AI: Antigravity helped analyze the same-second race condition, compare approaches, and implement the fix in `OurCloudSaveService.cs`. I reviewed the edge cases, noticed and noted problems in the initial implementation suggested by Antigravity so it would be addressed in the final implementation and approved the final design.\
+Who: Amit
+
 ## 23-12-2026 - Return reminders: when we ask and when they fire
 
 Options: Ask for the notification permission at launch / after the first run with our own question first. One reminder 24 hours after the player leaves / two, at 24 and 48 hours / a ladder on days 1, 3 and 7.\
