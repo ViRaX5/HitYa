@@ -44,6 +44,12 @@ public class CoinShopMenu : MonoBehaviour
         if (Services.Gems != null && Services.Gems.TryClaimDailyGift())
         {
             _ = Services.Save.PushAsync();
+            EconomyConfig economy = Services.Config?.Economy;
+            Services.Analytics?.DailyGiftClaimed(
+                economy?.dailyGiftGems ?? 0,
+                economy?.dailyGift ?? 0,
+                Services.Gems.Balance,
+                Services.Coins?.Balance ?? 0);
             Services.Haptics?.Play(Haptic.DoubleClick);
         }
         Show();

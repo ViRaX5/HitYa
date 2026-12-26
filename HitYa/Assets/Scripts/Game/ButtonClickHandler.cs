@@ -14,6 +14,7 @@ public class ButtonClickHandler : MonoBehaviour
     [SerializeField] SplineAnimate powerArrow;
 
     [SerializeField] Launcher stickmanLauncher;
+    [SerializeField] BatSwing bat;           // swings on HIT, the launch waits until it reaches the head
 
     [SerializeField] double strength = 100;
 
@@ -76,21 +77,27 @@ public class ButtonClickHandler : MonoBehaviour
         {
             float powerClamped = powerArrow.NormalizedTime;
             powerHit = (1 - powerClamped) * strength;
-            float power01 = strength > 0.0 ? Mathf.Clamp01((float)(powerHit / strength)) : 1f;
-
-            stickmanLauncher.Launch(angleHit, powerHit);
-            Services.Haptics?.PlayScaled(power01);
-
             button.SetActive(false);
             powerBar.SetActive(false);
             powerArrow.gameObject.SetActive(false);
             distance.SetText("Distance: {0}", dis);
-            runStarted = true;
-            playing = true;
+
+            if (bat != null) bat.Swing(LaunchStickman);
+            else LaunchStickman();
 
             GameLog.Log($"Angle Hit: {angleHit} | Power Hit: {powerHit}");
         }
 
+    }
+
+    private void LaunchStickman()            // called by BatSwing when the bat touches the head
+    {
+        float power01 = strength > 0.0 ? Mathf.Clamp01((float)(powerHit / strength)) : 1f;
+
+        stickmanLauncher.Launch(angleHit, powerHit);
+        Services.Haptics?.PlayScaled(power01);
+        runStarted = true;
+        playing = true;
     }
 
     public void PausedClicked()

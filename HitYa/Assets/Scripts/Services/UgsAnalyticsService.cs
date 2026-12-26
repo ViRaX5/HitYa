@@ -117,6 +117,17 @@ public class UgsAnalyticsService : IAnalyticsService
         }, $"bat_equipped(bat_id={batId}, bat_name={batName}, power_bonus_pct={powerBonusPct})");
     }
 
+    public void DailyGiftClaimed(int gemsReward, int coinsReward, int gemsBalance, int coinsBalance)
+    {
+        Record(new DailyGiftClaimedEvent
+        {
+            GemsReward = gemsReward,
+            CoinsReward = coinsReward,
+            GemsBalance = gemsBalance,
+            CoinsBalance = coinsBalance
+        }, $"daily_gift_claimed(gems_reward={gemsReward}, coins_reward={coinsReward}, gems_balance={gemsBalance}, coins_balance={coinsBalance})");
+    }
+
     public void RequestDataDeletion()
     {
         if (UnityServices.State != ServicesInitializationState.Initialized)
@@ -239,5 +250,14 @@ public class UgsAnalyticsService : IAnalyticsService
         public int BatId { set { SetParameter("bat_id", value); } }
         public string BatName { set { SetParameter("bat_name", value); } }
         public int PowerBonusPct { set { SetParameter("power_bonus_pct", value); } }
+    }
+
+    private class DailyGiftClaimedEvent : Unity.Services.Analytics.Event
+    {
+        public DailyGiftClaimedEvent() : base("daily_gift_claimed") { }
+        public int GemsReward { set { SetParameter("gems_reward", value); } }
+        public int CoinsReward { set { SetParameter("coins_reward", value); } }
+        public int GemsBalance { set { SetParameter("gems_balance", value); } }
+        public int CoinsBalance { set { SetParameter("coins_balance", value); } }
     }
 }
