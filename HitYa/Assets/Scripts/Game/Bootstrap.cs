@@ -58,6 +58,14 @@ public class Bootstrap : MonoBehaviour
         EndUserConsent.SetConsentState(new ConsentState{AnalyticsIntent = consent});
         Services.Analytics = new UgsAnalyticsService();
 
+        // Ads start once, after consent (future UMP ad-consent flow plugs in right before Initialize).
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Services.Ads = gameObject.AddComponent<AdMobAdsService>();
+#else
+        Services.Ads = gameObject.AddComponent<DummyAdsService>();
+#endif
+        Services.Ads.Initialize();
+
         if (configService.LastFetchSucceeded)
         {
             Services.Analytics.ConfigAssigned(configService.LastAssignmentId, configService.Economy.metersPerCoin);

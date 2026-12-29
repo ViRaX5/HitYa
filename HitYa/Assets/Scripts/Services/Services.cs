@@ -8,6 +8,7 @@ public static class Services
     public static IGemService Gems { get; set; }
 
     public static IAnalyticsService Analytics { get; set; }
+    public static IAdsService Ads { get; set; }
     public static IHapticService Haptics { get; set; }
     public static INotificationService Notifications { get; set; }
 }
