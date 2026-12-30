@@ -1,3 +1,17 @@
+## 30-12-2026 - Where the rewarded ads sit: the Shop's COINS tab and a missed-bounce revive on Round Over
+
+Options: A forced interstitial between runs / a rewarded ad at launch / "double the run's coins" on Round Over / an optional "Watch an ad" in the Shop's COINS tab / a revive of a missed Perfect Bounce on Round Over.\
+Chose: Two rewarded ads, both optional. **Shop → COINS:** "Watch an ad" pays 25 coins up to 5 times per UTC day (`adReward` and `adDailyLimit` in `EconomyConfig`, also in Remote Config). Players open this tab when they want coins for a bat, so the offer helps instead of interrupting, and the daily limit stops ad farming. **Round Over revive:** when the player missed the Perfect Bounce and an ad is ready, an orange RETRY BOUNCE button appears on Round Over, with no extra popup. Watching the ad to the end bounces the stickman again from where it stopped, once per run. The first landing's coins are added right away and the revived flight adds only the extra, so nothing is paid twice. Both buttons stay off until an ad is ready and pay only in the ad's reward callback. We left out interstitials and an ad at launch because the player can't refuse them, and "double coins" would pay 7-8 coins, less than the Shop offer.\
+AI: Antigravity helped Amit build both placements and the delayed end-of-run payout on Round Over. Amit chose where the ads go and tested them on Android. Claude Code helped Noam review the ads code, find and fix the revive's coin payout, and draft this entry.\
+Who: Amit (both placements), Noam (the revive coin fix, this entry)
+
+## 30-12-2026 - A guided tutorial on the first run
+
+Options: No tutorial / a slideshow of instructions before the first run / a guided first run in Level that slows down and stops at each step.\
+Chose: A guided first run. A new player goes from Bootstrap straight into Level. At each step (the angle with SET, the power with HIT, the Perfect Bounce tap) time slows down and stops at the right moment, a banner says what to tap, and the button pulses. Players learn by doing the real controls, and the Perfect Bounce is active from the first run. The run pays coins as usual, and Round Over points to the Shop. The music now starts at the end of Bootstrap so it plays during this first run. Settings → REPLAY TUTORIAL plays the same steps as a practice run: no coins, no Round Over and no gameplay analytics, only `tutorial_replayed`, so replays don't change the economy or the funnels. After logging out to a new guest, or signing in to an account that never finished it, Home asks whether to play the tutorial. SKIP marks it as done.\
+AI: Antigravity helped Amit build the tutorial steps, the slow-motion timing and the new-account prompt. Amit designed the flow and tested it. Claude Code helped Noam restyle the Replay Tutorial button and draft this entry.\
+Who: Amit (the tutorial), Noam (the Replay Tutorial button, this entry)
+
 ## 25-12-2026 - Save revision counter to prevent same-second Cloud Save loss
 
 Options: Bump `savedAtUtc` by +1 second on rapid writes / compare the live save against an in-memory snapshot after upload / add a `revision` counter to `SaveData` and upload a frozen snapshot.\
