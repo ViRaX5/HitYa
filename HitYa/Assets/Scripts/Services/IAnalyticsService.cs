@@ -31,5 +31,7 @@ public interface IAnalyticsService
 
     void DailyGiftClaimed(int gemsReward, int coinsReward, int gemsBalance, int coinsBalance);
 
+    void TutorialReplayed(string source, int coinsBalance);
+
     void RequestDataDeletion();
 }

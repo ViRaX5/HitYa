@@ -40,6 +40,20 @@ public class SettingsMenu : MonoBehaviour
         panel.SetActive(false);
     }
 
+    // Replay Tutorial button: On Click → SettingsMenu.ReplayTutorial
+    // Runs the guided tutorial as a practice run (no coins, no Round Over) and logs an analytics event.
+    public void ReplayTutorial()
+    {
+        if (busy) return;
+        Services.Haptics?.Play(Haptic.Tick);
+        int coinsBalance = GameSystems.Coins != null ? GameSystems.Coins.Balance : 0;
+        Services.Analytics?.TutorialReplayed("settings", coinsBalance);
+        ScreenFlow.CurrentLevelIndex = 1;
+        ScreenFlow.IsTutorialRun = true;
+        ScreenFlow.IsTutorialReplay = true;
+        SceneManager.LoadScene("Level");
+    }
+
     // The player signed in now (anonymous or account), and whether it already has a username.
     private void RefreshAccount()
     {
@@ -95,6 +109,7 @@ public class SettingsMenu : MonoBehaviour
         await Services.Save.LoadForSwitchedAccountAsync();   // the new guest has no cloud save: start clean
         AudioListener.pause = !Services.Settings.SoundOn;
         busy = false;
+        ScreenFlow.PromptTutorialOnHome = true;              // ask the new guest on Home if they want the tutorial
         SceneManager.LoadScene("Home");                      // reopen Home with the guest's coins and bats
     }
 

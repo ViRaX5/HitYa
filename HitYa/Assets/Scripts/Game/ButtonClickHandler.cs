@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Splines;
 using TMPro;
@@ -24,6 +25,11 @@ public class ButtonClickHandler : MonoBehaviour
 
 
     public bool playing = false;
+    public SplineAnimate AngleArrow => angleArrow;
+    public SplineAnimate PowerArrow => powerArrow;
+    public GameObject HitButtonObject => button;
+    public event Action OnAngleSet;
+    public event Action OnHitPressed;
 
     private int dis = 0;
     private bool runStarted = false;
@@ -34,13 +40,16 @@ public class ButtonClickHandler : MonoBehaviour
         powerBar.SetActive(false);
         powerArrow.gameObject.SetActive(false);
 
-        int equippedBat = BatCatalog.Equipped;
-        int coinsBalance = Services.Coins?.Balance ?? 0;
-        Services.Analytics?.LevelStarted(
-            ScreenFlow.CurrentLevelIndex,
-            equippedBat,
-            BatCatalog.Name(equippedBat),
-            coinsBalance);
+        if (!ScreenFlow.IsTutorialReplay)
+        {
+            int equippedBat = BatCatalog.Equipped;
+            int coinsBalance = Services.Coins?.Balance ?? 0;
+            Services.Analytics?.LevelStarted(
+                ScreenFlow.CurrentLevelIndex,
+                equippedBat,
+                BatCatalog.Name(equippedBat),
+                coinsBalance);
+        }
     }
     void Update()
     {
@@ -72,6 +81,7 @@ public class ButtonClickHandler : MonoBehaviour
             powerBar.SetActive(true);
             powerArrow.gameObject.SetActive(true);
             Services.Haptics?.Play(Haptic.Click);
+            OnAngleSet?.Invoke();
         }
         else
         {
@@ -81,6 +91,7 @@ public class ButtonClickHandler : MonoBehaviour
             powerBar.SetActive(false);
             powerArrow.gameObject.SetActive(false);
             distance.SetText("Distance: {0}", dis);
+            OnHitPressed?.Invoke();
 
             if (bat != null) bat.Swing(LaunchStickman);
             else LaunchStickman();

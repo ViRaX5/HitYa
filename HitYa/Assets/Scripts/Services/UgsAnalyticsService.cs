@@ -128,6 +128,15 @@ public class UgsAnalyticsService : IAnalyticsService
         }, $"daily_gift_claimed(gems_reward={gemsReward}, coins_reward={coinsReward}, gems_balance={gemsBalance}, coins_balance={coinsBalance})");
     }
 
+    public void TutorialReplayed(string source, int coinsBalance)
+    {
+        Record(new TutorialReplayedEvent
+        {
+            Source = source ?? string.Empty,
+            CoinsBalance = coinsBalance
+        }, $"tutorial_replayed(source={source}, coins_balance={coinsBalance})");
+    }
+
     public void RequestDataDeletion()
     {
         if (UnityServices.State != ServicesInitializationState.Initialized)
@@ -258,6 +267,13 @@ public class UgsAnalyticsService : IAnalyticsService
         public int GemsReward { set { SetParameter("gems_reward", value); } }
         public int CoinsReward { set { SetParameter("coins_reward", value); } }
         public int GemsBalance { set { SetParameter("gems_balance", value); } }
+        public int CoinsBalance { set { SetParameter("coins_balance", value); } }
+    }
+
+    private class TutorialReplayedEvent : Unity.Services.Analytics.Event
+    {
+        public TutorialReplayedEvent() : base("tutorial_replayed") { }
+        public string Source { set { SetParameter("source", value); } }
         public int CoinsBalance { set { SetParameter("coins_balance", value); } }
     }
 }

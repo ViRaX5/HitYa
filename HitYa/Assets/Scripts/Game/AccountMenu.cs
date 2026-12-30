@@ -105,6 +105,7 @@ public class AccountMenu : MonoBehaviour
             await Services.Save.LoadForSwitchedAccountAsync();   // the account's cloud save replaces the save on this phone
             AudioListener.pause = !Services.Settings.SoundOn;    // the account's own sound setting, as Bootstrap does
             busy = false;
+            ScreenFlow.PromptTutorialOnHome = true;              // prompt if this account hasn't completed the tutorial yet
             SceneManager.LoadScene("Home");                      // reopen Home so coins and bats show the account's progress
             return;
         }
