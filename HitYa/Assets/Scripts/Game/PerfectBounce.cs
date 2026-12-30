@@ -84,6 +84,8 @@ public class PerfectBounce : MonoBehaviour
     private bool isFlashing;
 
     public event Action<float, float> OnPerfectBounce;   // (bounceAngleDegrees, bounceSpeed)
+    public event Action OnTimingWindowOpened;            // raised when the glow & haptic window starts
+    public bool TutorialFreezeMode { get; set; }         // holds the bounce window open while the tutorial pauses time
 
     public int MaxBounces
     {
@@ -176,12 +178,18 @@ public class PerfectBounce : MonoBehaviour
 
     void Update()
     {
-        if (launcher == null || !launcher.IsFlying || Time.timeScale <= 0f)
+        if (launcher == null || !launcher.IsFlying)
         {
             return;
         }
 
-        if (attemptsRemaining <= 0)
+        if (TutorialFreezeMode)
+        {
+            UpdateFlashVisual();
+            return;
+        }
+
+        if (Time.timeScale <= 0f || attemptsRemaining <= 0)
         {
             return;
         }
@@ -364,6 +372,27 @@ public class PerfectBounce : MonoBehaviour
             hapticTriggeredForLanding = true;
             TriggerHaptic();
         }
+
+        OnTimingWindowOpened?.Invoke();
+    }
+
+    // Called by LevelTutorial when the player taps during the guided bounce freeze.
+    public void ConfirmTutorialBounce()
+    {
+        TutorialFreezeMode = false;
+        StopWindowHaptic();
+        isBlockedBySpam = false;
+        guardZoneTapCount = 0;
+
+        if (isInPostLanding || hasTouchedGround)
+        {
+            ExecutePerfectBounce();
+        }
+        else
+        {
+            bounceBuffered = true;
+            lastBufferedTapTime = Time.time - spamConfirmDelay;
+        }
     }
 
     private void BlockForSpam()
@@ -390,7 +419,10 @@ public class PerfectBounce : MonoBehaviour
         bounceAttemptCount++;
         string outcome = isBlockedBySpam ? "spam_blocked" : "missed";
         int distance = launcher != null ? launcher.CurrentDistance : 0;
-        Services.Analytics?.PerfectBounceResolved(ScreenFlow.CurrentLevelIndex, bounceAttemptCount, outcome, distance);
+        if (!ScreenFlow.IsTutorialReplay)
+        {
+            Services.Analytics?.PerfectBounceResolved(ScreenFlow.CurrentLevelIndex, bounceAttemptCount, outcome, distance);
+        }
 
         if (consumeAttemptOnMiss && attemptsRemaining > 0)
         {
@@ -405,7 +437,10 @@ public class PerfectBounce : MonoBehaviour
         attemptsRemaining = Mathf.Max(0, attemptsRemaining - 1);
         bounceAttemptCount++;
         SuccessfulBounces++;
-        Services.Analytics?.PerfectBounceResolved(ScreenFlow.CurrentLevelIndex, bounceAttemptCount, "hit", launcher.CurrentDistance);
+        if (!ScreenFlow.IsTutorialReplay)
+        {
+            Services.Analytics?.PerfectBounceResolved(ScreenFlow.CurrentLevelIndex, bounceAttemptCount, "hit", launcher.CurrentDistance);
+        }
 
         float spread = AngleSpread;
         float bounceAngle = UnityEngine.Random.Range(IdealBounceAngle - spread, IdealBounceAngle + spread);
@@ -613,7 +648,7 @@ public class PerfectBounce : MonoBehaviour
     {
         if (!isFlashing) return;
 
-        float t = Mathf.PingPong(Time.time * flashSpeed, 1f);
+        float t = Mathf.PingPong(Time.unscaledTime * flashSpeed, 1f);
 
         if (glowRenderer != null)
         {

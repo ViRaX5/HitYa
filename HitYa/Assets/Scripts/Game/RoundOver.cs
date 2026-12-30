@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,6 +31,8 @@ public class RoundOver : MonoBehaviour
     private bool _revivedThisRun;
     private bool _isWatchingReviveAd;
     private Vector3 _reviveBaseScale = Vector3.one;
+
+    public event Action OnRoundOverShown;
 
     private void Awake()
     {
@@ -123,6 +126,12 @@ public class RoundOver : MonoBehaviour
 
     private void HandleLanded(int finalDistance)
     {
+        // Settings tutorial replay is a practice run: no coins, no analytics, no Round Over panel.
+        if (ScreenFlow.IsTutorialReplay)
+        {
+            return;
+        }
+
         bool canOfferRevive = CanOfferRevive();
         int coinsToDisplay;
 
@@ -163,8 +172,10 @@ public class RoundOver : MonoBehaviour
         }
 
         EndRound();
+        OnRoundOverShown?.Invoke();
 
-        if (!canOfferRevive && reminderPrompt != null)
+        // Don't pop the reminder dialog over the first-ever tutorial's Shop guidance.
+        if (!canOfferRevive && !ScreenFlow.IsTutorialRun && reminderPrompt != null)
         {
             reminderPrompt.ShowIfNeeded();
         }
@@ -339,6 +350,8 @@ public class RoundOver : MonoBehaviour
     public void HomeButton()
     {
         FinalizePendingRunIfNeeded();
+        ScreenFlow.IsTutorialRun = false;
+        ScreenFlow.IsTutorialReplay = false;
         Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 1;
         SceneManager.LoadScene("Home");
@@ -347,6 +360,8 @@ public class RoundOver : MonoBehaviour
     public void RetryButton()
     {
         FinalizePendingRunIfNeeded();
+        ScreenFlow.IsTutorialRun = false;
+        ScreenFlow.IsTutorialReplay = false;
         Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 1;
         SceneManager.LoadScene("Level");
@@ -355,6 +370,8 @@ public class RoundOver : MonoBehaviour
     public void ShopButton()                // Shop button: On Click → RoundOver.ShopButton
     {
         FinalizePendingRunIfNeeded();
+        ScreenFlow.IsTutorialRun = false;
+        ScreenFlow.IsTutorialReplay = false;
         Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 1;
         ScreenFlow.LastShopSource = "game_over";   // sent as the source of shop_opened

@@ -8754,6 +8754,69 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5542711166907753624, guid: fbf14e151a41d7b46a947c282ea3325d, type: 3}
   m_PrefabInstance: {fileID: 8051520613640476924}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1987654500
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1987654501}
+  - component: {fileID: 1987654502}
+  m_Layer: 0
+  m_Name: LevelTutorial
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1987654501
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1987654500}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1987654502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1987654500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f4c2a1b8e7d6c5a4b3f2e1d0c9a8b7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::LevelTutorial
+  buttonClickHandler: {fileID: 335815842}
+  stickmanLauncher: {fileID: 1064580411}
+  perfectBounce: {fileID: 1064580412}
+  roundOver: {fileID: 1095132174}
+  pauseButton: {fileID: 1539259911}
+  roundOverShopButton: {fileID: 1627897661}
+  uiParent: {fileID: 8051520613640476925}
+  fontAsset: {fileID: 11400000, guid: a1676c85863b77c4da419bb035b8a840, type: 2}
+  buttonSprite: {fileID: -1135063556538529529, guid: b7828bce7b0dea548b94ba83498af3c3, type: 3}
+  gaugeSlowMoScale: 0.22
+  bounceSlowMoDuration: 0.25
+  bounceReadGuardSeconds: 0.25
+  highlightPulseSpeed: 5
+  highlightPulseScale: 1.09
+  anglePrompt: "Aim your angle!\nTap SET in the green middle for the best arc."
+  powerPrompt: "Now set your power!\nTap HIT in the green top for max strength."
+  bouncePrompt: "Tap anywhere while glowing for a PERFECT BOUNCE!\nDon't spam - rapid taps cancel it."
+  shopPrompt: "Keep playing to unlock more bats, skins, skills, and new maps!\nTap Shop to see what you can unlock."
+  replayDonePrompt: "Tutorial complete!\nReady to hit the stickman?"
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -8771,3 +8834,4 @@ SceneRoots:
   - {fileID: 803623628}
   - {fileID: 600399463}
   - {fileID: 1030749725}
+  - {fileID: 1987654501}

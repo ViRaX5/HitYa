@@ -9,6 +9,12 @@ public class ScreenFlow : MonoBehaviour
     public static int CurrentLevelIndex { get; set; } = 1;
     // "home" from the Home screen, "game_over" from the round over screen. Set it in any new Shop button.
     public static string LastShopSource { get; set; } = "home";
+    // True when Level should run the guided tutorial (either first launch or a replay from Settings).
+    public static bool IsTutorialRun { get; set; }
+    // True when replaying the tutorial from Settings (practice run: skips coins, Round Over, and gameplay analytics).
+    public static bool IsTutorialReplay { get; set; }
+    // True after logging out or switching accounts so Home can ask a fresh account if they want the tutorial.
+    public static bool PromptTutorialOnHome { get; set; }
 
     private bool loadingLevel;
 

@@ -9,6 +9,7 @@ public class SettingsService : ISettingsService
     private const string AnalyticsConsentKey = "analyticsConsent";
     private const string RemindersOnKey = "remindersOn";
     private const string ReminderAskDayKey = "reminder.ask.day";
+    private const string TutorialCompletedKey = "tutorialCompleted";
     private readonly ISaveService save;
 
     public event Action MusicVolumeChanged;
@@ -65,5 +66,12 @@ public class SettingsService : ISettingsService
     {
         get => save.GetInt(ReminderAskDayKey, 0);
         set => save.SetInt(ReminderAskDayKey, value);
+    }
+
+    // Saved as 1 (completed) / 0 (new player).
+    public bool TutorialCompleted
+    {
+        get => save.GetInt(TutorialCompletedKey, 0) == 1;
+        set => save.SetInt(TutorialCompletedKey, value ? 1 : 0);
     }
 }

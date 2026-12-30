@@ -8,6 +8,8 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] Launcher stickmanLauncher;
     [SerializeField] ButtonClickHandler buttonClickHandler;   // stops the distance counter while paused
 
+    public bool IsOpen => pauseMenu.activeSelf;               // LevelTutorial waits while the pause menu is open
+
     void Awake()
     {
         if (stickmanLauncher == null)
@@ -58,8 +60,13 @@ public class PauseMenu : MonoBehaviour
     public void HomeButton()
     {
         Services.Haptics?.Play(Haptic.Tick);
-        int distance = stickmanLauncher != null ? stickmanLauncher.CurrentDistance : 0;
-        Services.Analytics?.RunExitedEarly(ScreenFlow.CurrentLevelIndex, "home", distance);
+        if (!ScreenFlow.IsTutorialReplay)
+        {
+            int distance = stickmanLauncher != null ? stickmanLauncher.CurrentDistance : 0;
+            Services.Analytics?.RunExitedEarly(ScreenFlow.CurrentLevelIndex, "home", distance);
+        }
+        ScreenFlow.IsTutorialRun = false;
+        ScreenFlow.IsTutorialReplay = false;
         Time.timeScale = 1;
         SceneManager.LoadScene("Home");
     }
@@ -67,8 +74,13 @@ public class PauseMenu : MonoBehaviour
     public void RetryButton()
     {
         Services.Haptics?.Play(Haptic.Tick);
-        int distance = stickmanLauncher != null ? stickmanLauncher.CurrentDistance : 0;
-        Services.Analytics?.RunExitedEarly(ScreenFlow.CurrentLevelIndex, "retry", distance);
+        if (!ScreenFlow.IsTutorialReplay)
+        {
+            int distance = stickmanLauncher != null ? stickmanLauncher.CurrentDistance : 0;
+            Services.Analytics?.RunExitedEarly(ScreenFlow.CurrentLevelIndex, "retry", distance);
+        }
+        ScreenFlow.IsTutorialRun = false;
+        ScreenFlow.IsTutorialReplay = false;
         Time.timeScale = 1;
         SceneManager.LoadScene("Level");
     }

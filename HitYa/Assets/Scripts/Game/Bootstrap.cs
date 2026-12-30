@@ -6,6 +6,7 @@ using UnityEngine.UnityConsent;
 public class Bootstrap : MonoBehaviour
 {
     [SerializeField] EconomyConfig economy;        // drag the asset here
+    [SerializeField] GameObject backgroundMusic;   // inactive in Bootstrap; enabled once Services.Settings is ready
 
     [Header("Frame Rate")]
     [SerializeField] bool enableAdaptiveFallback = true;    // here so we can turn off during profiling and testing.
@@ -71,8 +72,26 @@ public class Bootstrap : MonoBehaviour
             Services.Analytics.ConfigAssigned(configService.LastAssignmentId, configService.Economy.metersPerCoin);
         }
 
+        if (backgroundMusic != null)
+        {
+            backgroundMusic.SetActive(true);       // starts music now that Services.Settings exists (plays through the tutorial too)
+        }
+
         GameLog.Log("Bootstrap: services ready");
-        SceneManager.LoadScene("Home");      // only now: the first screen
+
+        if (!Services.Settings.TutorialCompleted)
+        {
+            ScreenFlow.CurrentLevelIndex = 1;
+            ScreenFlow.IsTutorialRun = true;
+            ScreenFlow.IsTutorialReplay = false;
+            SceneManager.LoadScene("Level");       // new players go straight into the guided tutorial run
+        }
+        else
+        {
+            ScreenFlow.IsTutorialRun = false;
+            ScreenFlow.IsTutorialReplay = false;
+            SceneManager.LoadScene("Home");        // returning players start on Home
+        }
     }
 
     private void ConfigureFrameRate()

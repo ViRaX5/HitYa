@@ -19,6 +19,7 @@ All event names use `snake_case` in the past tense. Parameter names and types be
 | `item_acquired` | In `ShopMenu`, immediately after a bat purchase succeeds | `bat_id` (`Integer`), `bat_name` (`String`), `price` (`Integer`), `is_daily_deal` (`Boolean`), `coins_after` (`Integer`) | Which bats do players buy, do Daily Deals drive purchases, and how many coins remain afterward? |
 | `bat_equipped` | In `ShopMenu`, when the player equips an already-owned bat | `bat_id` (`Integer`), `bat_name` (`String`), `power_bonus_pct` (`Integer`) | Do players actually switch to and play with the bats they own? |
 | `daily_gift_claimed` | In `CoinShopMenu`, when the player claims the Daily Gift on the Shop's COINS tab (once per UTC day; a refused press sends nothing) | `gems_reward` (`Integer`), `coins_reward` (`Integer`), `gems_balance` (`Integer`, after the claim), `coins_balance` (`Integer`, after the claim) | How many players come back each day for the gift, and do the gems they collect lead to coin pack purchases? |
+| `tutorial_replayed` | In `SettingsMenu`, when the player taps Replay Tutorial | `source` (`String`: `"settings"`), `coins_balance` (`Integer`) | Are players replaying the tutorial because the controls or bounce timing weren't clear on the first run? |
 
 > **Placeholders for upcoming features:** `stars` (`0`) and `next_map_unlocked` (`false`) are included now so the schema is ready when star ratings and distance-based map unlocking are implemented. Each has a clear `TODO` comment in code marking where to wire the real value later.
 
@@ -52,7 +53,7 @@ Parameters in Unity Analytics are shared across events within an environment, so
 | `level_index` | `Integer` | `level_started`, `level_ended`, `perfect_bounce_resolved`, `run_exited_early` |
 | `bat_id` | `Integer` | `level_started`, `daily_deal_clicked`, `item_acquired`, `bat_equipped` |
 | `bat_name` | `String` | `level_started`, `item_acquired`, `bat_equipped` |
-| `coins_balance` | `Integer` | `level_started`, `shop_opened`, `daily_gift_claimed` |
+| `coins_balance` | `Integer` | `level_started`, `shop_opened`, `daily_gift_claimed`, `tutorial_replayed` |
 | `distance_m` | `Integer` | `level_ended`, `perfect_bounce_resolved`, `run_exited_early` |
 | `coins_earned` | `Integer` | `level_ended` |
 | `launch_angle` | `Integer` | `level_ended` |
@@ -65,7 +66,7 @@ Parameters in Unity Analytics are shared across events within an environment, so
 | `bounce_number` | `Integer` | `perfect_bounce_resolved` |
 | `result_str` | `String` | `perfect_bounce_resolved` |
 | `exit_action` | `String` | `run_exited_early` |
-| `source` | `String` | `shop_opened` |
+| `source` | `String` | `shop_opened`, `tutorial_replayed` |
 | `gems_balance` | `Integer` | `shop_opened`, `daily_gift_claimed` |
 | `owned_bats_count` | `Integer` | `shop_opened` |
 | `equipped_bat_id` | `Integer` | `shop_opened` |
