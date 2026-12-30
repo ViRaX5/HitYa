@@ -21,9 +21,10 @@ public class PerfectBounce : MonoBehaviour
     [SerializeField] bool consumeAttemptOnMiss = true;
 
     [Header("Anti-Spam")]
-    [SerializeField] float antiSpamLeadTime = 0.10f;     // starts watching this long before window opens
-    [SerializeField] int spamTapThreshold = 2;           // taps within spamTapInterval that trigger block
+    [SerializeField] float antiSpamLeadTime = 0.40f;     // starts watching this long before window opens
+    [SerializeField] int spamTapThreshold = 3;           // 3+ rapid taps within spamTapInterval trigger block (2 taps allowed)
     [SerializeField] float spamTapInterval = 0.35f;
+    [SerializeField] float spamConfirmDelay = 0.16f;     // sliding hold after each buffered tap to catch rapid 3-tap mashing
 
     [Header("Bounce Strength")]
     [SerializeField] bool includeBatBonusInBounce = true;
@@ -43,10 +44,7 @@ public class PerfectBounce : MonoBehaviour
     [SerializeField] float flashScalePop = 1.2f;         // set to 1 to disable stickman scale pop
 
     [Header("Haptics (Android)")]
-#pragma warning disable 0414
-    [SerializeField] int hapticDurationMs = 25;
-    [SerializeField] int hapticAmplitude = 180;          // 1-255, or -1 for device default
-#pragma warning restore 0414
+    [SerializeField] int hapticAmplitude = 100;          // 1-255, gentle hum so spam error (255) stands out clearly
 
     private const float IdealBounceAngle = 45f;
 
@@ -76,10 +74,13 @@ public class PerfectBounce : MonoBehaviour
     private bool isInPostLanding;
     private float postLandingTimer;
     private bool bounceBuffered;
+    private float lastBufferedTapTime = -10f;
+    private bool hasTouchedGround;
     private bool isBlockedBySpam;
     private int guardZoneTapCount;
     private float lastGuardTapTime = -10f;
     private bool hapticTriggeredForLanding;
+    private bool hapticActiveForLanding;
     private bool isFlashing;
 
     public event Action<float, float> OnPerfectBounce;   // (bounceAngleDegrees, bounceSpeed)
@@ -169,6 +170,7 @@ public class PerfectBounce : MonoBehaviour
             launcher.OnLanded -= HandleRunEnded;
         }
 
+        StopWindowHaptic();
         StopFlash();
     }
 
@@ -186,6 +188,7 @@ public class PerfectBounce : MonoBehaviour
 
         UpdateWindowState();
         HandleTapInput();
+        TryExecuteBufferedBounce();
         UpdateFlashVisual();
     }
 
@@ -196,15 +199,25 @@ public class PerfectBounce : MonoBehaviour
         if (Time.time - lastLaunchOrBounceTime < minAirTimeBeforeArming) return;
         if (attemptsRemaining <= 0) return;
 
-        if (bounceBuffered && !isBlockedBySpam)
-        {
-            ExecutePerfectBounce();
-            return;
-        }
-
         if (isBlockedBySpam)
         {
             FinishLandingWithoutBounce();
+            return;
+        }
+
+        hasTouchedGround = true;
+
+        if (bounceBuffered)
+        {
+            if (Time.time - lastBufferedTapTime >= spamConfirmDelay)
+            {
+                ExecutePerfectBounce();
+            }
+            else
+            {
+                isInPostLanding = true;
+                isInGuardZone = true;
+            }
             return;
         }
 
@@ -244,6 +257,9 @@ public class PerfectBounce : MonoBehaviour
 
     private void UpdateWindowState()
     {
+        // Pause post-landing expiration while a valid tap is waiting out spamConfirmDelay.
+        if (bounceBuffered && !isBlockedBySpam) return;
+
         if (isInPostLanding)
         {
             postLandingTimer -= Time.deltaTime;
@@ -277,7 +293,7 @@ public class PerfectBounce : MonoBehaviour
     private void HandleTapInput()
     {
         if (Time.frameCount == launchFrame) return;
-        if (!isInGuardZone && !isWindowOpen) return;
+        if (!isInGuardZone && !isWindowOpen && !bounceBuffered) return;
 
         int tapCountThisFrame = CountNonUiTapsThisFrame();
         if (tapCountThisFrame <= 0) return;
@@ -303,17 +319,31 @@ public class PerfectBounce : MonoBehaviour
             }
         }
 
-        if (isBlockedBySpam || !isWindowOpen) return;
+        if (isBlockedBySpam) return;
 
-        if (isInPostLanding)
+        if (bounceBuffered)
         {
-            // Already touched the ground: bounce immediately.
-            ExecutePerfectBounce();
+            // A 2nd tap arrived while waiting: slide the confirmation delay so a 3rd spam tap is caught.
+            lastBufferedTapTime = now;
+            return;
         }
-        else
+
+        if (!isWindowOpen) return;
+
+        // First valid tap during the open window: stop the window hum immediately and start confirmation delay.
+        StopWindowHaptic();
+        bounceBuffered = true;
+        lastBufferedTapTime = now;
+    }
+
+    private void TryExecuteBufferedBounce()
+    {
+        if (!bounceBuffered || isBlockedBySpam) return;
+        if (!isInPostLanding && !hasTouchedGround) return;
+
+        if ((Time.time - lastBufferedTapTime) >= spamConfirmDelay)
         {
-            // Still in the air: buffer and fire the moment the stickman lands.
-            bounceBuffered = true;
+            ExecutePerfectBounce();
         }
     }
 
@@ -343,11 +373,13 @@ public class PerfectBounce : MonoBehaviour
         isBlockedBySpam = true;
         bounceBuffered = false;
         isWindowOpen = false;
+        StopWindowHaptic();
         StopFlash();
+        Services.Haptics?.Play(Haptic.Error);
 
         GameLog.LogDev("[PerfectBounce] Blocked due to rapid tapping.");
 
-        if (isInPostLanding)
+        if (isInPostLanding || hasTouchedGround)
         {
             FinishLandingWithoutBounce();
         }
@@ -400,10 +432,13 @@ public class PerfectBounce : MonoBehaviour
         isInPostLanding = false;
         postLandingTimer = 0f;
         bounceBuffered = false;
+        lastBufferedTapTime = -10f;
+        hasTouchedGround = false;
         isBlockedBySpam = false;
         guardZoneTapCount = 0;
         lastGuardTapTime = -10f;
         hapticTriggeredForLanding = false;
+        StopWindowHaptic();
         StopFlash();
     }
 
@@ -588,46 +623,16 @@ public class PerfectBounce : MonoBehaviour
 
     private void TriggerHaptic()
     {
-        bool hapticsEnabled = Services.Settings?.HapticsOn ?? true;
-        if (!hapticsEnabled) return;
+        int windowDurationMs = Mathf.Max(1, Mathf.RoundToInt((preLandingWindow + postLandingWindow) * 1000f));
+        hapticActiveForLanding = true;
+        Services.Haptics?.PlayHold(windowDurationMs, hapticAmplitude);
+    }
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-        try
-        {
-            using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-            using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
-            using (AndroidJavaObject vibrator = activity?.Call<AndroidJavaObject>("getSystemService", "vibrator"))
-            {
-                if (vibrator == null || !vibrator.Call<bool>("hasVibrator"))
-                {
-                    return;
-                }
+    private void StopWindowHaptic()
+    {
+        if (!hapticActiveForLanding) return;
 
-                using (AndroidJavaClass version = new AndroidJavaClass("android.os.Build$VERSION"))
-                {
-                    int sdkInt = version.GetStatic<int>("SDK_INT");
-                    if (sdkInt >= 26)
-                    {
-                        using (AndroidJavaClass vibrationEffect = new AndroidJavaClass("android.os.VibrationEffect"))
-                        using (AndroidJavaObject effect = vibrationEffect.CallStatic<AndroidJavaObject>(
-                            "createOneShot",
-                            (long)Mathf.Max(1, hapticDurationMs),
-                            hapticAmplitude))
-                        {
-                            vibrator.Call("vibrate", effect);
-                        }
-                    }
-                    else
-                    {
-                        Handheld.Vibrate();
-                    }
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            GameLog.LogWarning($"[PerfectBounce] Haptic cue failed: {e.Message}");
-        }
-#endif
+        hapticActiveForLanding = false;
+        Services.Haptics?.Stop();
     }
 }

@@ -12,6 +12,8 @@ public class RoundOver : MonoBehaviour
     [SerializeField] TextMeshProUGUI coinsText;
     [SerializeField] TextMeshProUGUI distanceText;
     [SerializeField] CoinCounter coinCounter;   // the coin display at the top of the round over screen
+    [SerializeField] GemCounter gemCounter;     // the gem display at the top of the round over screen
+    [SerializeField] ReminderPrompt reminderPrompt;   // asks "Want a reminder?" after the run
 
     private Canvas _roundOverCanvas;
     private GraphicRaycaster _roundOverRaycaster;
@@ -76,6 +78,11 @@ public class RoundOver : MonoBehaviour
             coinCounter.Show();             // show the balance with this run's coins
         }
 
+        if (gemCounter != null)
+        {
+            gemCounter.Show();              // show the current gem balance
+        }
+
         if (coinsText != null)
         {
             coinsText.SetText("You've earned {0} coins!", coinsEarned);
@@ -87,6 +94,11 @@ public class RoundOver : MonoBehaviour
         }
 
         EndRound();
+
+        if (reminderPrompt != null)
+        {
+            reminderPrompt.ShowIfNeeded();
+        }
     }
 
     private int FinishRun(int finalDistance)
@@ -157,18 +169,21 @@ public class RoundOver : MonoBehaviour
 
     public void HomeButton()
     {
+        Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 1;
         SceneManager.LoadScene("Home");
     }
 
     public void RetryButton()
     {
+        Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 1;
         SceneManager.LoadScene("Level");
     }
 
     public void ShopButton()                // Shop button: On Click → RoundOver.ShopButton
     {
+        Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 1;
         ScreenFlow.LastShopSource = "game_over";   // sent as the source of shop_opened
         ScreenFlow.OpenShopOnCoins = false;        // opens on the BATS tab

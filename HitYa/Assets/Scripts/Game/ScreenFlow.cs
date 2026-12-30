@@ -14,6 +14,7 @@ public class ScreenFlow : MonoBehaviour
 
     public void Play()                     // Play button → On Click () → ScreenFlow.Play
     {
+        Services.Haptics?.Play(Haptic.Tick);
         SceneManager.LoadScene("Map");
     }
 
@@ -21,12 +22,14 @@ public class ScreenFlow : MonoBehaviour
     {
         if (loadingLevel) return;
         loadingLevel = true;
+        Services.Haptics?.Play(Haptic.Tick);
         CurrentLevelIndex = 1;
         SceneManager.LoadScene("Loading");
     }
 
     public void Back()                     // Back button → On Click () → ScreenFlow.Back
     {
+        Services.Haptics?.Play(Haptic.Tick);
         SceneManager.LoadScene("Home");
     }
 
@@ -35,6 +38,7 @@ public class ScreenFlow : MonoBehaviour
 
     public void Shop()                     // Shop button on Home
     {
+        Services.Haptics?.Play(Haptic.Tick);
         LastShopSource = "home";
         OpenShopOnCoins = false;
         SceneManager.LoadScene("Shop");
@@ -42,6 +46,7 @@ public class ScreenFlow : MonoBehaviour
 
     public void ShopCoins()                // coin and gem "+" buttons on Home
     {
+        Services.Haptics?.Play(Haptic.Tick);
         LastShopSource = "home_currency";
         OpenShopOnCoins = true;
         SceneManager.LoadScene("Shop");

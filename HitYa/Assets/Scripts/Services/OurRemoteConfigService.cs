@@ -17,6 +17,8 @@ public class OurRemoteConfigService : IConfigService
     private const string KeyDailyDealDiscountPercent = "dailyDealDiscountPercent";
     private const string KeyBatPowerBonusPercent = "batPowerBonusPercent";
     private const string KeyEnabledBatIds = "enabledBatIds";
+    private const string KeyAdReward = "adReward";
+    private const string KeyAdDailyLimit = "adDailyLimit";
 
     private readonly EconomyConfig _defaults;
     private readonly string _environment;
@@ -113,6 +115,9 @@ public class OurRemoteConfigService : IConfigService
         Economy.enabledBatIds = enabled != null
             ? enabled
             : CloneArray(_defaults.enabledBatIds);
+
+        Economy.adReward = Mathf.Max(0, config.GetInt(KeyAdReward, _defaults.adReward));
+        Economy.adDailyLimit = Mathf.Max(0, config.GetInt(KeyAdDailyLimit, _defaults.adDailyLimit));
     }
 
     private void LoadLocalCache()
@@ -149,6 +154,9 @@ public class OurRemoteConfigService : IConfigService
                 ? cached.enabledBatIds
                 : CloneArray(_defaults.enabledBatIds);
 
+            Economy.adReward = Mathf.Max(0, cached.adReward ?? _defaults.adReward);
+            Economy.adDailyLimit = Mathf.Max(0, cached.adDailyLimit ?? _defaults.adDailyLimit);
+
             GameLog.LogDev($"[RemoteConfig] Loaded local cache ({_environment}).");
         }
         catch (Exception e)
@@ -169,7 +177,9 @@ public class OurRemoteConfigService : IConfigService
                 dailyDealBatId = Economy.dailyDealBatId,
                 dailyDealDiscountPercent = Economy.dailyDealDiscountPercent,
                 batPowerBonusPercent = Economy.batPowerBonusPercent,
-                enabledBatIds = Economy.enabledBatIds
+                enabledBatIds = Economy.enabledBatIds,
+                adReward = Economy.adReward,
+                adDailyLimit = Economy.adDailyLimit
             };
 
             string json = JsonConvert.SerializeObject(cached);
@@ -220,5 +230,7 @@ public class OurRemoteConfigService : IConfigService
         public int? dailyDealDiscountPercent;
         public int[] batPowerBonusPercent;
         public int[] enabledBatIds;
+        public int? adReward;
+        public int? adDailyLimit;
     }
 }

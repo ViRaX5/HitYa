@@ -13,6 +13,7 @@ public class SoundToggle : MonoBehaviour
     public void SetSound(bool isOn)          // Toggle: On Value Changed (Boolean) → SoundToggle.SetSound (Dynamic bool)
     {
         Services.Settings.SoundOn = isOn;
+        Services.Haptics?.Play(Haptic.Tick);
         volumeSlider.Refresh();
         Refresh();
     }

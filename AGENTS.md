@@ -18,10 +18,12 @@ There will be daily quests that grant you a limited time power-up/multiplier for
   - uGUI + TextMesh Pro
   - 2D Animation, Aseprite Importer, PSD Importer, Sprite Shape, Tilemap
   - Test Framework
+  - Mobile Notifications (`com.unity.mobile.notifications`) for the return reminder
   - Unity MCP (`com.coplaydev.unity-mcp`) for AI editor access
 - Services (static `Services` class):
   - `Services.Save`: `ISaveService`, implemented by `PlayerPrefsSaveService`
   - `Services.Settings`: `ISettingsService`, implemented by `SettingsService` (`SoundOn` is the mute switch, on by default; `MusicVolume` is 0-100, default 100, with a `MusicVolumeChanged` event; both saved through `ISaveService`)
+  - `Services.Notifications`: `INotificationService`, implemented by `AndroidNotifications` on a phone and `LogNotifications` in the Editor (two return reminders, 24 hours and 3 days after the player leaves, never between 22:00 and 09:00). `Bootstrap` schedules them on pause and cancels them on return and on start; `ReminderPrompt` on Round Over asks for the permission; `Services.Settings.RemindersOn` is the Settings toggle
   - `Services.Config`: `IConfigService`, implemented by `ScriptableObjectConfigService`, gives `Economy`, the `EconomyConfig` asset (every economy number)
   - `GameSystems.Coins`: `ICoinService`, implemented by `CoinService` (balance, distance rewards, and the optional ad reward with its daily limit). Lives in the Game assembly, not in `Services`.
   - `GameSystems.Gems`: `IGemService`, implemented by `GemService` (the premium currency: balance, the starting gems given once, coin packs bought with gems, and the daily gift). Lives in the Game assembly. Real-money gem packs are shown in the Shop but not connected to a store yet.

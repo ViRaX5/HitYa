@@ -35,10 +35,15 @@ public class AccountMenu : MonoBehaviour
         settingsMenu.Open();
     }
 
-    public void SwitchMode() => SetMode(!registering);   // the small label: On Click → AccountMenu.SwitchMode
+    public void SwitchMode()                 // the small label: On Click → AccountMenu.SwitchMode
+    {
+        Services.Haptics?.Play(Haptic.Tick);
+        SetMode(!registering);
+    }
 
     public void Confirm()                    // the green button: On Click → AccountMenu.Confirm
     {
+        Services.Haptics?.Play(Haptic.Tick);
         if (registering) Register();
         else SignIn();
     }

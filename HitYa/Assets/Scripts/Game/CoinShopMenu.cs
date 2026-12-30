@@ -22,7 +22,6 @@ public class CoinShopMenu : MonoBehaviour
     [SerializeField] TMP_Text[] gemPackPriceLabels;
 
     [Header("Ad")]
-    [SerializeField] bool adsConnected = false;         // turn on when an ads SDK is added; until then the ad button can't be pressed
     [SerializeField] Button adButton;                   // On Click () → CoinShopMenu.WatchAd
     [SerializeField] Image adFace;
     [SerializeField] TMP_Text adRewardLabel;
@@ -39,19 +38,62 @@ public class CoinShopMenu : MonoBehaviour
 
     void Start() => Show();
 
+    void OnEnable()
+    {
+        if (Services.Ads != null)
+        {
+            Services.Ads.ReadyChanged += Show;
+        }
+    }
+
+    void OnDisable()
+    {
+        if (Services.Ads != null)
+        {
+            Services.Ads.ReadyChanged -= Show;
+        }
+    }
+
     public void ClaimDailyGift()             // daily gift banner, once a day
     {
         if (Services.Gems != null && Services.Gems.TryClaimDailyGift())
+        {
             _ = Services.Save.PushAsync();
+            EconomyConfig economy = Services.Config?.Economy;
+            Services.Analytics?.DailyGiftClaimed(
+                economy?.dailyGiftGems ?? 0,
+                economy?.dailyGift ?? 0,
+                Services.Gems.Balance,
+                Services.Coins?.Balance ?? 0);
+            Services.Haptics?.Play(Haptic.DoubleClick);
+        }
         Show();
     }
 
     public void WatchAd()                    // ad button
     {
-        // Called after the ad was watched, once an ads SDK is connected
-        if (adsConnected && Services.Coins != null && Services.Coins.TryClaimAdReward())
-            _ = Services.Save.PushAsync();
-        Show();
+        if (Services.Ads == null || !Services.Ads.IsRewardedReady) return;
+        if (Services.Coins == null || Services.Coins.AdRewardsLeftToday <= 0) return;
+
+        // Disable immediately on tap; reward is paid only inside GiveAdReward when the SDK confirms completion.
+        adButton.interactable = false;
+        adFace.color = lockedColor;
+        adButtonLabel.text = "NO AD READY";
+        Services.Ads.ShowRewarded(GiveAdReward);
+    }
+
+    private void GiveAdReward()
+    {
+        if (Services.Coins != null && Services.Coins.TryClaimAdReward())
+        {
+            _ = Services.Save?.PushAsync();
+            Services.Haptics?.Play(Haptic.DoubleClick);
+        }
+
+        if (this != null && isActiveAndEnabled)
+        {
+            Show();
+        }
     }
 
     public void BuyCoinPack(int pack)        // coin pack buttons, 0 to 3
@@ -62,6 +104,7 @@ public class CoinShopMenu : MonoBehaviour
             Services.Gems.TryBuyCoins(economy.coinPackGemCost[pack], economy.coinPackCoins[pack]))
         {
             _ = Services.Save.PushAsync();
+            Services.Haptics?.Play(Haptic.DoubleClick);
         }
         Show();
     }
@@ -100,10 +143,12 @@ public class CoinShopMenu : MonoBehaviour
         }
 
         int adsLeft = Services.Coins?.AdRewardsLeftToday ?? 0;
+        bool adReady = Services.Ads != null && Services.Ads.IsRewardedReady;
+        bool canWatchAd = Services.Save != null && adsLeft > 0 && adReady;
         adRewardLabel.text = "Watch an ad\n<size=75%>+" + economy.adReward.ToString("N0") + " coins</size>";
-        adButtonLabel.text = adsLeft > 0 ? "FREE (" + adsLeft + " LEFT)" : "TOMORROW";
-        adButton.interactable = adsConnected && Services.Save != null && adsLeft > 0;
-        adFace.color = adsLeft > 0 ? readyColor : lockedColor;
+        adButtonLabel.text = adsLeft <= 0 ? "TOMORROW" : adReady ? "FREE (" + adsLeft + " LEFT)" : "NO AD READY";
+        adButton.interactable = canWatchAd;
+        adFace.color = canWatchAd ? readyColor : lockedColor;
 
         for (int pack = 0; pack < coinPackButtons.Length; pack++)
         {

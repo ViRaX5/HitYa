@@ -19,6 +19,8 @@ public class PlayerPrefsSaveService : ISaveService
 
     public bool HasUnsavedChanges => false;
 
+    public void SaveNow() => PlayerPrefs.Save();
+
     public Task LoadAsync()
     {
         return Task.CompletedTask;
