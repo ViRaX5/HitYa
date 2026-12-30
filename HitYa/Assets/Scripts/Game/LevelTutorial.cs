@@ -29,6 +29,7 @@ public class LevelTutorial : MonoBehaviour
     [SerializeField] PerfectBounce perfectBounce;
     [SerializeField] RoundOver roundOver;
     [SerializeField] GameObject pauseButton;
+    [SerializeField] PauseMenu pauseMenu;               // the tutorial doesn't change the time speed while it's open
     [SerializeField] Transform roundOverShopButton;
     [SerializeField] RectTransform uiParent;            // SafeAreaFitter in Level Canvas
     [SerializeField] TMP_FontAsset fontAsset;           // LilitaOne SDF
@@ -69,6 +70,11 @@ public class LevelTutorial : MonoBehaviour
         {
             enabled = false;
             return;
+        }
+
+        if (pauseMenu == null)
+        {
+            pauseMenu = FindAnyObjectByType<PauseMenu>();
         }
 
         if (buttonClickHandler != null && buttonClickHandler.HitButtonObject != null)
@@ -143,6 +149,9 @@ public class LevelTutorial : MonoBehaviour
 
     void Update()
     {
+        // Leaving the app opens the pause menu: keep time stopped until the player taps Resume
+        if (pauseMenu != null && pauseMenu.IsOpen) return;
+
         switch (step)
         {
             case Step.AimAngle:
@@ -307,7 +316,7 @@ public class LevelTutorial : MonoBehaviour
     {
         if (step == Step.Inactive) return;
 
-        Time.timeScale = 1f;
+        // No Time.timeScale here: Round Over already stopped time, and the replay stops it below
         if (perfectBounce != null)
         {
             perfectBounce.TutorialFreezeMode = false;

@@ -8,6 +8,8 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] Launcher stickmanLauncher;
     [SerializeField] ButtonClickHandler buttonClickHandler;   // stops the distance counter while paused
 
+    public bool IsOpen => pauseMenu.activeSelf;               // LevelTutorial waits while the pause menu is open
+
     void Awake()
     {
         if (stickmanLauncher == null)
