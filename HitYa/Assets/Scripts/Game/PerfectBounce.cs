@@ -425,6 +425,33 @@ public class PerfectBounce : MonoBehaviour
         GameLog.LogDev($"[PerfectBounce] Triggered! Angle={bounceAngle:F1}, Speed={bounceSpeed:F2}, Remaining={attemptsRemaining}");
     }
 
+    // Launches an immediate perfect bounce after a rewarded-ad revive on Round Over.
+    public void TriggerReviveBounce()
+    {
+        if (launcher == null) return;
+
+        float spread = AngleSpread;
+        float bounceAngle = UnityEngine.Random.Range(IdealBounceAngle - spread, IdealBounceAngle + spread);
+
+        float initialSpeed = includeBatBonusInBounce
+            ? launcher.InitialLaunchSpeedWithBat
+            : launcher.InitialLaunchSpeedRaw;
+        float flatSpeed = FlatPower * launcher.PowerMultiplier;
+        float bounceSpeed = flatSpeed + (initialSpeed * (InitialPowerPercent / 100f));
+
+        if (!consumeAttemptOnMiss && attemptsRemaining > 0)
+        {
+            attemptsRemaining--;
+        }
+        lastLaunchOrBounceTime = Time.time;
+        ResetLandingState();
+
+        launcher.ReviveBounce(bounceAngle, bounceSpeed);
+        OnPerfectBounce?.Invoke(bounceAngle, bounceSpeed);
+
+        GameLog.LogDev($"[PerfectBounce] Revive bounce! Angle={bounceAngle:F1}, Speed={bounceSpeed:F2}");
+    }
+
     private void ResetLandingState()
     {
         isInGuardZone = false;

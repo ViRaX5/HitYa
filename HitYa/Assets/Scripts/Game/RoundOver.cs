@@ -15,9 +15,20 @@ public class RoundOver : MonoBehaviour
     [SerializeField] GemCounter gemCounter;     // the gem display at the top of the round over screen
     [SerializeField] ReminderPrompt reminderPrompt;   // asks "Want a reminder?" after the run
 
+    [Header("Revive Ad")]
+    [SerializeField] GameObject reviveButtonObject;   // shown on Round Over when the player missed the perfect bounce and an ad is ready
+    [SerializeField] Button reviveButton;             // On Click () → RoundOver.ReviveButton
+    [SerializeField] float revivePulseSpeed = 4f;
+    [SerializeField] float revivePulseScale = 1.07f;
+
     private Canvas _roundOverCanvas;
     private GraphicRaycaster _roundOverRaycaster;
     private bool _rewardClaimed;
+    private bool _hasPendingRun;
+    private int _pendingFinalDistance;
+    private bool _revivedThisRun;
+    private bool _isWatchingReviveAd;
+    private Vector3 _reviveBaseScale = Vector3.one;
 
     private void Awake()
     {
@@ -49,43 +60,99 @@ public class RoundOver : MonoBehaviour
             labels[i].ForceMeshUpdate();
         }
         
+        if (reviveButtonObject != null)
+        {
+            _reviveBaseScale = reviveButtonObject.transform.localScale;
+            reviveButtonObject.SetActive(false);
+        }
+
         SetVisible(false);
 
     }
 
     private void OnEnable()
     {
-        if(stickmanLauncher != null)
+        if (stickmanLauncher != null)
         {
             stickmanLauncher.OnLanded += HandleLanded;
+        }
+        if (Services.Ads != null)
+        {
+            Services.Ads.ReadyChanged += HandleAdsReadyChanged;
         }
     }
 
     private void OnDisable()
     {
-        if(stickmanLauncher != null)
+        if (stickmanLauncher != null)
         {
             stickmanLauncher.OnLanded -= HandleLanded;
         }
+        if (Services.Ads != null)
+        {
+            Services.Ads.ReadyChanged -= HandleAdsReadyChanged;
+        }
+    }
+
+    private void Update()
+    {
+        if (reviveButtonObject == null || !reviveButtonObject.activeSelf) return;
+        if (_roundOverCanvas == null || !_roundOverCanvas.enabled) return;
+
+        // Use unscaled time because Time.timeScale is 0 while Round Over is visible.
+        float pulse = 1f + (revivePulseScale - 1f) * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * revivePulseSpeed));
+        reviveButtonObject.transform.localScale = _reviveBaseScale * pulse;
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        // Do not finalize while Google's full-screen ad Activity pauses the game.
+        if (paused && _hasPendingRun && !_isWatchingReviveAd)
+        {
+            FinalizePendingRunIfNeeded();
+            HideReviveButton();
+            if (coinCounter != null) coinCounter.Show();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        FinalizePendingRunIfNeeded();
     }
 
     private void HandleLanded(int finalDistance)
     {
-        int coinsEarned = FinishRun(finalDistance);
+        bool canOfferRevive = CanOfferRevive();
+        int coinsToDisplay;
+
+        if (canOfferRevive)
+        {
+            // Defer awarding coins & analytics until the player declines (leaves Round Over) or finishes their revived flight.
+            _hasPendingRun = true;
+            _pendingFinalDistance = finalDistance;
+            coinsToDisplay = PreviewCoinsForDistance(finalDistance);
+            ShowReviveButton();
+        }
+        else
+        {
+            _hasPendingRun = false;
+            HideReviveButton();
+            coinsToDisplay = FinishRun(finalDistance);
+        }
 
         if (coinCounter != null)
         {
-            coinCounter.Show();             // show the balance with this run's coins
+            coinCounter.Show();
         }
 
         if (gemCounter != null)
         {
-            gemCounter.Show();              // show the current gem balance
+            gemCounter.Show();
         }
 
         if (coinsText != null)
         {
-            coinsText.SetText("You've earned {0} coins!", coinsEarned);
+            coinsText.SetText("You've earned {0} coins!", coinsToDisplay);
         }
 
         if (distanceText != null)
@@ -95,10 +162,58 @@ public class RoundOver : MonoBehaviour
 
         EndRound();
 
-        if (reminderPrompt != null)
+        if (!canOfferRevive && reminderPrompt != null)
         {
             reminderPrompt.ShowIfNeeded();
         }
+    }
+
+    private bool CanOfferRevive()
+    {
+        if (_revivedThisRun || reviveButtonObject == null || stickmanLauncher == null) return false;
+        if (Services.Ads == null || !Services.Ads.IsRewardedReady) return false;
+
+        PerfectBounce perfectBounce = stickmanLauncher.GetComponent<PerfectBounce>();
+        return perfectBounce != null && perfectBounce.MaxBounces > 0 && perfectBounce.SuccessfulBounces < perfectBounce.MaxBounces;
+    }
+
+    private static int PreviewCoinsForDistance(int distance)
+    {
+        EconomyConfig economy = Services.Config?.Economy;
+        if (economy == null || economy.metersPerCoin <= 0) return 0;
+        return distance / economy.metersPerCoin * economy.coinsPerStep;
+    }
+
+    private void ShowReviveButton()
+    {
+        if (reviveButtonObject == null) return;
+        reviveButtonObject.transform.localScale = _reviveBaseScale;
+        reviveButtonObject.SetActive(true);
+        if (reviveButton != null) reviveButton.interactable = true;
+    }
+
+    private void HideReviveButton()
+    {
+        if (reviveButtonObject == null) return;
+        reviveButtonObject.transform.localScale = _reviveBaseScale;
+        reviveButtonObject.SetActive(false);
+    }
+
+    private void HandleAdsReadyChanged()
+    {
+        if (_isWatchingReviveAd && _hasPendingRun && !_revivedThisRun)
+        {
+            // Ad closed early without earning the reward: leave Round Over open so the player can collect coins via Retry/Shop/Home.
+            _isWatchingReviveAd = false;
+            HideReviveButton();
+        }
+    }
+
+    private void FinalizePendingRunIfNeeded()
+    {
+        if (!_hasPendingRun) return;
+        _hasPendingRun = false;
+        FinishRun(_pendingFinalDistance);
     }
 
     private int FinishRun(int finalDistance)
@@ -167,8 +282,44 @@ public class RoundOver : MonoBehaviour
         }
     }
 
+    public void ReviveButton()              // Revive button: On Click → RoundOver.ReviveButton
+    {
+        if (_revivedThisRun || _isWatchingReviveAd || !_hasPendingRun) return;
+        if (Services.Ads == null || !Services.Ads.IsRewardedReady)
+        {
+            HideReviveButton();
+            return;
+        }
+
+        Services.Haptics?.Play(Haptic.Tick);
+        if (reviveButton != null) reviveButton.interactable = false;
+
+        // Rewarded revive runs only inside OnReviveRewarded if Google confirms the ad was watched.
+        Services.Ads.ShowRewarded(OnReviveRewarded);
+        _isWatchingReviveAd = true;
+    }
+
+    private void OnReviveRewarded()
+    {
+        _isWatchingReviveAd = false;
+        _revivedThisRun = true;
+        _hasPendingRun = false;
+
+        HideReviveButton();
+        SetVisible(false);
+        Time.timeScale = 1;
+
+        Services.Haptics?.Play(Haptic.DoubleClick);
+        PerfectBounce perfectBounce = stickmanLauncher != null ? stickmanLauncher.GetComponent<PerfectBounce>() : null;
+        if (perfectBounce != null)
+        {
+            perfectBounce.TriggerReviveBounce();
+        }
+    }
+
     public void HomeButton()
     {
+        FinalizePendingRunIfNeeded();
         Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 1;
         SceneManager.LoadScene("Home");
@@ -176,6 +327,7 @@ public class RoundOver : MonoBehaviour
 
     public void RetryButton()
     {
+        FinalizePendingRunIfNeeded();
         Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 1;
         SceneManager.LoadScene("Level");
@@ -183,6 +335,7 @@ public class RoundOver : MonoBehaviour
 
     public void ShopButton()                // Shop button: On Click → RoundOver.ShopButton
     {
+        FinalizePendingRunIfNeeded();
         Services.Haptics?.Play(Haptic.Tick);
         Time.timeScale = 1;
         ScreenFlow.LastShopSource = "game_over";   // sent as the source of shop_opened

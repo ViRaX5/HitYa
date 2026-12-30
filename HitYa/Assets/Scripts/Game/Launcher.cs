@@ -95,6 +95,25 @@ public class Launcher : MonoBehaviour
         );
     }
 
+    // Resumes flight from the current position after a rewarded-ad revive, keeping startX and distance intact.
+    public void ReviveBounce(float angleDegrees, float speed)
+    {
+        if (isFlying) return;
+
+        if (afraidVisual != null) afraidVisual.SetActive(false);
+        if (flyingVisual != null) flyingVisual.SetActive(true);
+
+        stoppedTimer = 0f;
+        isFlying = true;
+        rb.simulated = true;
+
+        float radians = angleDegrees * Mathf.Deg2Rad;
+        rb.linearVelocity = new Vector2(
+            Mathf.Cos(radians) * speed,
+            Mathf.Sin(radians) * speed
+        );
+    }
+
     void FixedUpdate()
     {
         if (!isFlying) return;
