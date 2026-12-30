@@ -24,6 +24,7 @@ public class RoundOver : MonoBehaviour
     private Canvas _roundOverCanvas;
     private GraphicRaycaster _roundOverRaycaster;
     private bool _rewardClaimed;
+    private int _coinsPaid;                     // coins already added for this run, so a revived flight adds only the extra
     private bool _hasPendingRun;
     private int _pendingFinalDistance;
     private bool _revivedThisRun;
@@ -127,10 +128,11 @@ public class RoundOver : MonoBehaviour
 
         if (canOfferRevive)
         {
-            // Defer awarding coins & analytics until the player declines (leaves Round Over) or finishes their revived flight.
+            // The coins are added now, so the balance shows them and a kill during the ad can't lose them.
+            // Only level_ended waits until the player leaves Round Over or the revived flight lands.
             _hasPendingRun = true;
             _pendingFinalDistance = finalDistance;
-            coinsToDisplay = PreviewCoinsForDistance(finalDistance);
+            coinsToDisplay = PayRunCoins(finalDistance);
             ShowReviveButton();
         }
         else
@@ -184,6 +186,28 @@ public class RoundOver : MonoBehaviour
         return distance / economy.metersPerCoin * economy.coinsPerStep;
     }
 
+    // Adds the coins for the run's distance that weren't added yet, and returns the run's total
+    private int PayRunCoins(int distance)
+    {
+        if (GameSystems.Coins == null)
+        {
+            GameLog.LogError("Coin service is unavailable. Start the game from Bootstrap.");
+            return 0;
+        }
+
+        int total = PreviewCoinsForDistance(distance);
+        if (total > _coinsPaid)
+        {
+            GameSystems.Coins.AddCoins(total - _coinsPaid);
+            _coinsPaid = total;
+            if (Services.Save != null)
+            {
+                _ = Services.Save.PushAsync();
+            }
+        }
+        return total;
+    }
+
     private void ShowReviveButton()
     {
         if (reviveButtonObject == null) return;
@@ -203,7 +227,7 @@ public class RoundOver : MonoBehaviour
     {
         if (_isWatchingReviveAd && _hasPendingRun && !_revivedThisRun)
         {
-            // Ad closed early without earning the reward: leave Round Over open so the player can collect coins via Retry/Shop/Home.
+            // Ad closed early without earning the reward: leave Round Over open so the player can go on with Retry/Shop/Home.
             _isWatchingReviveAd = false;
             HideReviveButton();
         }
@@ -226,14 +250,9 @@ public class RoundOver : MonoBehaviour
             return 0;
         }
 
-        int reward = GameSystems.Coins.AwardForDistance(finalDistance);
+        int reward = PayRunCoins(finalDistance);
         _rewardClaimed = true;
         GameLog.Log($"Run finished at distance {finalDistance}: earned {reward} coins.");
-
-        if (Services.Save != null)
-        {
-            _ = Services.Save.PushAsync();
-        }
 
         int launchAngle = stickmanLauncher != null ? stickmanLauncher.LaunchAngleDegrees : 0;
         int launchPower = stickmanLauncher != null ? stickmanLauncher.LaunchPower : 0;
