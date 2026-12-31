@@ -60,3 +60,6 @@ https://drive.google.com/drive/folders/1t0FjMkF_ZqMIZr-eFTN8idrdmB89Ie2I?usp=sha
 
 # Milestone 8 Return Reminder screenshots:
 https://drive.google.com/drive/folders/1FLWLlH3SvPUUyMgj38cZQXNiMhy9I8JX?usp=sharing
+
+# Milestone 9 Ad Video:
+https://drive.google.com/drive/folders/1evZf6wwcRa-UC9t45Ec_4RSaUr5as8LP?usp=sharing
