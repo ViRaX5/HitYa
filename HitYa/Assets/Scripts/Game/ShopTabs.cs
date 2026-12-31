@@ -2,16 +2,20 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The BATS and COINS tabs of the Shop. Runs after ShopMenu, which turns the Daily Deal on in its Start.
+// The BATS, SKINS and COINS tabs of the Shop. Runs after ShopMenu, which turns the Daily Deal on in its Start.
 [DefaultExecutionOrder(100)]
 public class ShopTabs : MonoBehaviour
 {
     [SerializeField] ShopMenu shopMenu;
+    [SerializeField] SkinShopMenu skinShopMenu;
     [SerializeField] CoinShopMenu coinShopMenu;
     [SerializeField] GameObject[] batsPage;      // Daily Deal, Bat Scroll View, Selected Bat
+    [SerializeField] GameObject[] skinsPage;     // Skin Preview, Skin Scroll View, Selected Skin
     [SerializeField] GameObject coinsPage;
     [SerializeField] Image batsTab;              // On Click () → ShopTabs.ShowBats
     [SerializeField] TMP_Text batsLabel;
+    [SerializeField] Image skinsTab;             // On Click () → ShopTabs.ShowSkins
+    [SerializeField] TMP_Text skinsLabel;
     [SerializeField] Image coinsTab;             // On Click () → ShopTabs.ShowCoins
     [SerializeField] TMP_Text coinsLabel;
 
@@ -38,6 +42,12 @@ public class ShopTabs : MonoBehaviour
         ShowBatsTab();
     }
 
+    public void ShowSkins()                      // SKINS tab
+    {
+        Services.Haptics?.Play(Haptic.Tick);
+        ShowSkinsTab();
+    }
+
     public void ShowCoins()                      // COINS tab, and the coin and gem "+" buttons on Home
     {
         Services.Haptics?.Play(Haptic.Tick);
@@ -46,20 +56,40 @@ public class ShopTabs : MonoBehaviour
 
     private void ShowBatsTab()
     {
-        foreach (GameObject part in batsPage) part.SetActive(true);
+        ShowPage(batsPage, true);
+        ShowPage(skinsPage, false);
         coinsPage.SetActive(false);
         ShowTab(batsTab, batsLabel, true);
+        ShowTab(skinsTab, skinsLabel, false);
         ShowTab(coinsTab, coinsLabel, false);
         shopMenu.Refresh();
     }
 
+    private void ShowSkinsTab()
+    {
+        ShowPage(batsPage, false);
+        ShowPage(skinsPage, true);
+        coinsPage.SetActive(false);
+        ShowTab(batsTab, batsLabel, false);
+        ShowTab(skinsTab, skinsLabel, true);
+        ShowTab(coinsTab, coinsLabel, false);
+        skinShopMenu.Show();
+    }
+
     private void ShowCoinsTab()
     {
-        foreach (GameObject part in batsPage) part.SetActive(false);
+        ShowPage(batsPage, false);
+        ShowPage(skinsPage, false);
         coinsPage.SetActive(true);
         ShowTab(batsTab, batsLabel, false);
+        ShowTab(skinsTab, skinsLabel, false);
         ShowTab(coinsTab, coinsLabel, true);
         coinShopMenu.Show();
+    }
+
+    void ShowPage(GameObject[] page, bool visible)
+    {
+        foreach (GameObject part in page) part.SetActive(visible);
     }
 
     void ShowTab(Image tab, TMP_Text label, bool selected)
