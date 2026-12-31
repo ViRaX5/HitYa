@@ -32,6 +32,9 @@ public class EconomyConfig : ScriptableObject
     [Header("Bats")]
     public int[] batPowerBonusPercent = { 0, 5, 10, 25, 15, 20 };   // hit power bonus by bat id: Classic Wood, Steel Bat, Neon Zap, Golden Slugger, Candy Cane, Flame Bat
 
+    [Header("Skins, bought with gems")]
+    public int[] skinGemPrices = { 0, 60, 120, 300, 120, 250 };     // by skin id, same order as the bats (0 = free). Skins only change the look
+
     [Header("Daily Deal")]
     public int dailyDealBatId = 3;
     [Range(0, 99)] public int dailyDealDiscountPercent = 50;

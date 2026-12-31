@@ -1822,6 +1822,11 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5819092229785920492, guid: 5184936f929e4b443897312247278ced, type: 3}
   m_PrefabInstance: {fileID: 474895222}
   m_PrefabAsset: {fileID: 0}
+--- !u!212 &474895225 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 4883276761769248384, guid: 5184936f929e4b443897312247278ced, type: 3}
+  m_PrefabInstance: {fileID: 474895222}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &493818329
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4737,6 +4742,7 @@ GameObject:
   - component: {fileID: 1064580407}
   - component: {fileID: 1064580411}
   - component: {fileID: 1064580412}
+  - component: {fileID: 1064580413}
   m_Layer: 0
   m_Name: StickmanStandin
   m_TagString: Untagged
@@ -4888,6 +4894,28 @@ MonoBehaviour:
   glowPulseScale: 1.3
   flashScalePop: 1.2
   hapticAmplitude: 100
+--- !u!114 &1064580413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1064580406}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d243881f5b1403b43ae0621216fa4fbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::StickmanSkin
+  stickmanRenderers:
+  - {fileID: 474895225}
+  - {fileID: 1123574131}
+  skinMaterials:
+  - {fileID: 0}
+  - {fileID: 2100000, guid: 2bca498906e0a24409c40332026d9140, type: 2}
+  - {fileID: 2100000, guid: 3917106b0a02bea469179b60a9bf8d79, type: 2}
+  - {fileID: 2100000, guid: 870a777dd5d4e6649aadf4e68dede0bb, type: 2}
+  - {fileID: 2100000, guid: cabe994b9de1fe445b8b613b416320d8, type: 2}
+  - {fileID: 2100000, guid: e02b22782acf38242a10d475d1ddf341, type: 2}
 --- !u!1 &1076740469
 GameObject:
   m_ObjectHideFlags: 0
@@ -5075,6 +5103,11 @@ Transform:
 --- !u!1 &1123574130 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6546570299443102240, guid: f0758e07fd4652c45b054af0c2fdd286, type: 3}
+  m_PrefabInstance: {fileID: 1123574128}
+  m_PrefabAsset: {fileID: 0}
+--- !u!212 &1123574131 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 6661096773549382997, guid: f0758e07fd4652c45b054af0c2fdd286, type: 3}
   m_PrefabInstance: {fileID: 1123574128}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1161307962
