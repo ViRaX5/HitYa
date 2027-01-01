@@ -35,6 +35,13 @@ public class EconomyConfig : ScriptableObject
     [Header("Skins, bought with gems")]
     public int[] skinGemPrices = { 0, 60, 120, 300, 120, 250 };     // by skin id, same order as the bats (0 = free). Skins only change the look
 
+    [Header("Perfect Bounce items, bought with coins")]             // sold in the Shop's BOUNCE tab, used by PerfectBounce in Level
+    public int firstBounceRegularPrice = 60;                        // shown crossed out next to the lower first price
+    public int[] bounceCountPrices = { 30, 40, 70, 150 };           // First Bounce (once), then packs of 1, 2 and 5 that can be bought again
+    public int[] bounceCounts = { 1, 1, 2, 5 };                     // bounces in each item; each one is used up by one successful bounce
+    public int[] bouncePowerPrices = { 80, 200, 450 };              // Power Bounce I, II, III
+    public int[] bouncePowerPercent = { 5, 10, 20 };                // kept forever: faster bounce with each item (the best one counts); +10% speed is about +21% distance
+
     [Header("Daily Deal")]
     public int dailyDealBatId = 3;
     [Range(0, 99)] public int dailyDealDiscountPercent = 50;
@@ -43,7 +50,8 @@ public class EconomyConfig : ScriptableObject
     public int[] enabledBatIds = { 0, 1, 2, 3, 4, 5 };
 
     [Header("Perfect Bounce")]
-    public int perfectBounceMaxCount = 1;
+    public int perfectBounceMaxCount = 0;                           // free bounces in a run, without buying the First Bounce (the tutorial always has 1)
+    public int perfectBounceRunLimit = 9;                           // most bounces in one run, the others wait for the next run
     public float perfectBounceAngleSpread = 15f;
     public float perfectBounceFlatPower = 15f;
     public float perfectBounceInitialPowerPercent = 60f;

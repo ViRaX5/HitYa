@@ -35,10 +35,16 @@ MonoBehaviour:
   coinPackCoins: 6400000040010000bc020000a4060000i
   batPowerBonusPercent: 00000000050000000a000000190000000f00000014000000i
   skinGemPrices: 000000003c000000780000002c01000078000000fa000000
+  firstBounceRegularPrice: 60
+  bounceCountPrices: 1e000000280000004600000096000000
+  bounceCounts: 01000000010000000200000005000000
+  bouncePowerPrices: 50000000c8000000c2010000
+  bouncePowerPercent: 050000000a00000014000000
   dailyDealBatId: 3
   dailyDealDiscountPercent: 50
   enabledBatIds: 000000000100000002000000030000000400000005000000i
-  perfectBounceMaxCount: 1
+  perfectBounceMaxCount: 0
+  perfectBounceRunLimit: 9
   perfectBounceAngleSpread: 15
   perfectBounceFlatPower: 15
   perfectBounceInitialPowerPercent: 60

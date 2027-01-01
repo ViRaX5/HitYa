@@ -18,7 +18,7 @@ public class PerfectBounce : MonoBehaviour
     [SerializeField] float postLandingWindow = 0.10f;    // seconds after ground touch (combined = 0.25s)
     [SerializeField] float minAirTimeBeforeArming = 0.15f;
     [SerializeField] float minFallSpeed = 1.0f;
-    [SerializeField] bool consumeAttemptOnMiss = true;
+    [SerializeField] bool consumeAttemptOnMiss = true;    // a miss ends the run; the bounces left stay for the next one
 
     [Header("Anti-Spam")]
     [SerializeField] float antiSpamLeadTime = 0.40f;     // starts watching this long before window opens
@@ -65,6 +65,7 @@ public class PerfectBounce : MonoBehaviour
     private float? initialPowerPercentOverride;
 
     private int attemptsRemaining;
+    private int runFreeBounces;
     private int bounceAttemptCount;
     private float lastLaunchOrBounceTime;
     private int launchFrame = -1;
@@ -93,9 +94,23 @@ public class PerfectBounce : MonoBehaviour
         {
             if (maxBouncesOverride.HasValue) return Mathf.Max(0, maxBouncesOverride.Value);
             EconomyConfig economy = Services.Config?.Economy;
-            return Mathf.Max(0, economy != null ? economy.perfectBounceMaxCount : fallbackMaxBounces);
+            int free = FreeBounces;
+            if (ScreenFlow.IsTutorialRun || economy == null) return free;
+            return Mathf.Max(free, Mathf.Min(free + BounceCatalog.BouncesLeft, economy.perfectBounceRunLimit));
         }
         set => maxBouncesOverride = Mathf.Max(0, value);
+    }
+
+    // Bounces of a run that don't use up the ones bought in the Shop
+    private int FreeBounces
+    {
+        get
+        {
+            if (maxBouncesOverride.HasValue) return Mathf.Max(0, maxBouncesOverride.Value);
+            EconomyConfig economy = Services.Config?.Economy;
+            int free = Mathf.Max(0, economy != null ? economy.perfectBounceMaxCount : fallbackMaxBounces);
+            return ScreenFlow.IsTutorialRun ? Mathf.Max(1, free) : free;     // the tutorial teaches the bounce before it can be bought
+        }
     }
 
     public float AngleSpread
@@ -139,6 +154,7 @@ public class PerfectBounce : MonoBehaviour
 
     public int AttemptsRemaining => attemptsRemaining;
     public int SuccessfulBounces { get; private set; }
+    public int RunBounces { get; private set; }          // how many bounces this run started with
 
     void Awake()
     {
@@ -250,7 +266,9 @@ public class PerfectBounce : MonoBehaviour
             SetupFlashVisual();
         }
 
-        attemptsRemaining = MaxBounces;
+        RunBounces = MaxBounces;
+        runFreeBounces = FreeBounces;
+        attemptsRemaining = RunBounces;
         bounceAttemptCount = 0;
         SuccessfulBounces = 0;
         lastLaunchOrBounceTime = Time.time;
@@ -426,7 +444,7 @@ public class PerfectBounce : MonoBehaviour
 
         if (consumeAttemptOnMiss && attemptsRemaining > 0)
         {
-            attemptsRemaining--;
+            attemptsRemaining = 0;
         }
 
         ResetLandingState();
@@ -437,6 +455,7 @@ public class PerfectBounce : MonoBehaviour
         attemptsRemaining = Mathf.Max(0, attemptsRemaining - 1);
         bounceAttemptCount++;
         SuccessfulBounces++;
+        if (SuccessfulBounces > runFreeBounces) BounceCatalog.UseBounce();
         if (!ScreenFlow.IsTutorialReplay)
         {
             Services.Analytics?.PerfectBounceResolved(ScreenFlow.CurrentLevelIndex, bounceAttemptCount, "hit", launcher.CurrentDistance);
@@ -445,11 +464,7 @@ public class PerfectBounce : MonoBehaviour
         float spread = AngleSpread;
         float bounceAngle = UnityEngine.Random.Range(IdealBounceAngle - spread, IdealBounceAngle + spread);
 
-        float initialSpeed = includeBatBonusInBounce
-            ? launcher.InitialLaunchSpeedWithBat
-            : launcher.InitialLaunchSpeedRaw;
-        float flatSpeed = FlatPower * launcher.PowerMultiplier;
-        float bounceSpeed = flatSpeed + (initialSpeed * (InitialPowerPercent / 100f));
+        float bounceSpeed = ComputeBounceSpeed();
 
         lastLaunchOrBounceTime = Time.time;
         ResetLandingState();
@@ -468,16 +483,10 @@ public class PerfectBounce : MonoBehaviour
         float spread = AngleSpread;
         float bounceAngle = UnityEngine.Random.Range(IdealBounceAngle - spread, IdealBounceAngle + spread);
 
-        float initialSpeed = includeBatBonusInBounce
-            ? launcher.InitialLaunchSpeedWithBat
-            : launcher.InitialLaunchSpeedRaw;
-        float flatSpeed = FlatPower * launcher.PowerMultiplier;
-        float bounceSpeed = flatSpeed + (initialSpeed * (InitialPowerPercent / 100f));
+        float bounceSpeed = ComputeBounceSpeed();
 
-        if (!consumeAttemptOnMiss && attemptsRemaining > 0)
-        {
-            attemptsRemaining--;
-        }
+        // The ad pays for this bounce, so the ones left can be used after it
+        attemptsRemaining = Mathf.Max(0, RunBounces - SuccessfulBounces);
         lastLaunchOrBounceTime = Time.time;
         ResetLandingState();
 
@@ -485,6 +494,16 @@ public class PerfectBounce : MonoBehaviour
         OnPerfectBounce?.Invoke(bounceAngle, bounceSpeed);
 
         GameLog.LogDev($"[PerfectBounce] Revive bounce! Angle={bounceAngle:F1}, Speed={bounceSpeed:F2}");
+    }
+
+    private float ComputeBounceSpeed()
+    {
+        float initialSpeed = includeBatBonusInBounce
+            ? launcher.InitialLaunchSpeedWithBat
+            : launcher.InitialLaunchSpeedRaw;
+        float flatSpeed = FlatPower * launcher.PowerMultiplier;
+        float speed = flatSpeed + (initialSpeed * (InitialPowerPercent / 100f));
+        return speed * (1f + BounceCatalog.PowerBonusOwned / 100f);     // the best Power Bounce bought in the Shop
     }
 
     private void ResetLandingState()

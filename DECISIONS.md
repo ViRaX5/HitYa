@@ -1,3 +1,15 @@
+## 31-12-2026 - Perfect Bounce items in the Shop's BOUNCE tab
+
+Options: One-run boosters / permanent upgrades. Item amounts that add up / the best item counts. Sell bounces and strength only / also a better angle and a longer timing window.\
+Chose: **Bounces are used up:** each successful bounce takes one, and the ones left stay for the next run. The First Bounce is bought once, unlocks the Perfect Bounce and gives 1 bounce. Packs of 1, 2 and 5 can be bought again and again. A run uses at most 9 (`perfectBounceRunLimit`), so saved-up bounces can't make a run endless. **Bounce speed:** Power Bounce I, II, III (+5%, +10%, +20%) are bought once, in order, and kept. Only the best one counts. The First Bounce comes before everything.\
+**Strength:** a full-power bounce flies about 51 m on average. Distance grows with the square of the speed, so +5% / +10% / +20% speed give about 56 / 62 / 73 m. Even with +20% a bounce stays slower than the hit itself.\
+**Prices** (all in `EconomyConfig`): the First Bounce costs 30 coins instead of 60, because it is needed to bounce at all. The packs cost 40, 70 and 150, so a bounce gets cheaper in a bigger pack, and one rewarded ad (25 coins) pays for most of a bounce. Our first prices (150, 350, 900) were for permanent items. Power Bounce I-III cost 80, 200 and 450.\
+**Still to balance:** a bounce costs 30-40 coins but earns only about 5-11, so bounces are for distance, not for profit.\
+**Angle and timing** are left out for now. A perfect 45° angle adds only about 5% distance on average, too little to sell alone. A longer timing window (now 0.25 seconds) would help more.\
+**In Level:** a missed bounce ends the run: the stickman slides to a stop and Round Over opens. The missed bounce isn't used up. The rewarded ad gives a free bounce, and the ones left can be used after it. The Ground collider in `Level` is now 2,000 m long instead of 1,000, because 9 bounces with the best bat reach about 1,100 m. The free bounce is gone (`perfectBounceMaxCount` is 0, set it to 1 to bring it back), so players need the First Bounce. The tutorial still has 1 free bounce, so new players learn it before they buy it.\
+AI: Claude read the bounce formula, calculated the distances, suggested the strengths and prices\
+Who: Valeri, group decision 
+
 ## 30-12-2026 - Where the rewarded ads sit: the Shop's COINS tab and a missed-bounce revive on Round Over
 
 Options: A forced interstitial between runs / a rewarded ad at launch / "double the run's coins" on Round Over / an optional "Watch an ad" in the Shop's COINS tab / a revive of a missed Perfect Bounce on Round Over.\
