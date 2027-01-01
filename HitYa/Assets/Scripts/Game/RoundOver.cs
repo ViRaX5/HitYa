@@ -187,7 +187,7 @@ public class RoundOver : MonoBehaviour
         if (Services.Ads == null || !Services.Ads.IsRewardedReady) return false;
 
         PerfectBounce perfectBounce = stickmanLauncher.GetComponent<PerfectBounce>();
-        return perfectBounce != null && perfectBounce.MaxBounces > 0 && perfectBounce.SuccessfulBounces < perfectBounce.MaxBounces;
+        return perfectBounce != null && perfectBounce.SuccessfulBounces < perfectBounce.RunBounces;
     }
 
     private static int PreviewCoinsForDistance(int distance)
@@ -270,7 +270,7 @@ public class RoundOver : MonoBehaviour
         int durationSec = stickmanLauncher != null ? stickmanLauncher.FlightDurationSec : 0;
         PerfectBounce perfectBounce = stickmanLauncher != null ? stickmanLauncher.GetComponent<PerfectBounce>() : null;
         int perfectBounces = perfectBounce != null ? perfectBounce.SuccessfulBounces : 0;
-        int maxBounces = perfectBounce != null ? perfectBounce.MaxBounces : 0;
+        int maxBounces = perfectBounce != null ? perfectBounce.RunBounces : 0;
 
         // TODO: Replace hardcoded 0 when post-completion star collection (0-3) is implemented.
         int stars = 0;

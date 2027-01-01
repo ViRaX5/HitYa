@@ -29,6 +29,15 @@ public class CoinService : ICoinService
         return true;
     }
 
+    public bool TryBuyAmount(int price, string countKey, int amount)
+    {
+        int balance = Balance;
+        if (price <= 0 || amount <= 0 || price > balance) return false;
+
+        save.SetInts(CoinsKey, balance - price, countKey, checked(save.GetInt(countKey) + amount));
+        return true;
+    }
+
     public int AwardForDistance(int distance)
     {
         EconomyConfig economy = Services.Config.Economy;
